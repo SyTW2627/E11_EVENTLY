@@ -214,6 +214,11 @@ eventoSchema.virtual('completo').get(function () {
   return this.plazasLibres <= 0;
 });
 
+// Indica si el evento ya ha terminado (su fecha de fin es anterior a la actual).
+eventoSchema.virtual('finalizado').get(function () {
+  return this.fechaFin instanceof Date && this.fechaFin.getTime() <= Date.now();
+});
+
 // Índices para las consultas previstas (tablón por fecha, disciplina y zona, estado y
 // eventos de un organizador). Mongoose los crea al conectar (autoIndex).
 eventoSchema.index({ fechaInicio: 1 });
@@ -221,5 +226,6 @@ eventoSchema.index({ disciplina: 1, fechaInicio: 1 });
 eventoSchema.index({ 'ubicacion.zona': 1 });
 eventoSchema.index({ estado: 1 });
 eventoSchema.index({ organizador: 1 });
+eventoSchema.index({ 'inscritos.usuario': 1 });
 
 module.exports = mongoose.model('Evento', eventoSchema);

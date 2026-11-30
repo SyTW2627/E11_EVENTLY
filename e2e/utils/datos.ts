@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import type { APIRequestContext } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { Usuario, PREFIJO_TITULO } from './bd';
+import { PREFIJO_TITULO } from './bd';
 
 // Los tests de API llaman directamente al backend; los de interfaz usan el baseURL del frontend.
 export const API = 'http://localhost:3000/api';
@@ -29,16 +29,18 @@ export interface UsuarioPrueba {
 
 export const cabeceraAuth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
-// Crea un usuario marcado y obtiene su token con POST /api/auth/login.
-// El usuario se inserta directamente en MongoDB porque /api/auth/register todavía es un registro
-// simulado que no guarda nada. El passwordHash es un valor aleatorio: el login actual no lo comprueba.
+// Crea un usuario marcado con POST /api/auth/register y obtiene su token con POST /api/auth/login.
+// Se usa el registro real para que la contraseña quede hasheada con bcrypt igual que en producción.
 export async function crearUsuarioAutenticado(
   request: APIRequestContext,
   nombre = 'Jugador E2E'
 ): Promise<UsuarioPrueba> {
   const email = emailE2E();
   const password = contrasenaAleatoria();
-  const usuario = await Usuario.create({ nombre, email, passwordHash: aleatorio(16) });
+
+  const registro = await request.post(`${API}/auth/register`, { data: { nombre, email, password } });
+  expect(registro.status(), 'el registro de un usuario de prueba debe funcionar').toBe(201);
+  const { usuario } = await registro.json();
 
   const respuesta = await request.post(`${API}/auth/login`, { data: { email, password } });
   expect(respuesta.ok(), 'el login de un usuario de prueba debe funcionar').toBeTruthy();

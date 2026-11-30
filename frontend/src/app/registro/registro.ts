@@ -1,62 +1,75 @@
-import { Component } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RouterLink, Router } from '@angular/router';
-import { AuthService } from '../services/auth/auth';
+import { Component, inject, signal } from '@angular/core';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../core/services/auth';
+import { ToastService } from '../core/services/toast';
+import { esErrorApp, mensajeDeError } from '../core/models';
+
+// Comprueba que las dos contraseñas coinciden
+export function passwordsIguales(form: AbstractControl): ValidationErrors | null {
+  const password = form.get('password')?.value;
+  const confirmPassword = form.get('confirmPassword')?.value;
+  return password === confirmPassword ? null : { mismatch: true };
+}
 
 @Component({
   selector: 'app-registro',
-  standalone: true, 
+  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './registro.html',
   styleUrl: './registro.scss'
 })
 export class RegistroComponent {
-  registroForm: FormGroup;
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private authService = inject(AuthService);
+  private toast = inject(ToastService);
 
-  constructor(
-    private fb: FormBuilder, 
-    private router: Router,
-    private authService: AuthService
-  ) {
-    this.registroForm = this.fb.group({
+  readonly enviando = signal(false);
+  readonly errorMensaje = signal('');
+
+  registroForm = this.fb.nonNullable.group(
+    {
+      nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]]
-    }, { validators: this.passwordsMatchValidator });
-  }
+    },
+    { validators: passwordsIguales }
+  );
 
-  // Validador personalizado para comprobar que las contraseñas son iguales
-  passwordsMatchValidator(form: FormGroup) {
-    const password = form.get('password')?.value;
-    const confirmPassword = form.get('confirmPassword')?.value;
-    return password === confirmPassword ? null : { mismatch: true };
-  }
+  // Se mantiene por compatibilidad con los tests existentes
+  passwordsMatchValidator = passwordsIguales;
 
   onSubmit() {
-    if (this.registroForm.valid) {
-      // Extraemos confirmPassword para enviar solo email y password a la API
-      const { confirmPassword, ...datosRegistro } = this.registroForm.value;
-
-      // Disparamos la petición a la red
-      this.authService.registrarUsuario(datosRegistro).subscribe({
-        next: (respuesta: any) => {
-          console.log('Usuario registrado con éxito', respuesta);
-          
-          // Guardamos el token si el backend lo devuelve
-          if (respuesta.token) {
-             this.authService.setToken(respuesta.token);
-          }
-          
-          // Redirigimos al onboarding
-          this.router.navigate(['/onboarding']);
-        },
-        error: (error: any) => {
-          console.error('Error en el registro', error);
-          alert('Hubo un error al registrarse. Revisa la consola.');
-        }
-      });
-    } else {
+    if (this.registroForm.invalid) {
       this.registroForm.markAllAsTouched();
+      return;
     }
+    if (this.enviando()) return;
+
+    // confirmPassword solo se usa en el formulario; la API recibe nombre, email y password
+    const { confirmPassword, ...datosRegistro } = this.registroForm.getRawValue();
+    datosRegistro.nombre = datosRegistro.nombre.trim();
+
+    this.enviando.set(true);
+    this.errorMensaje.set('');
+    this.authService.registrarUsuario(datosRegistro).subscribe({
+      next: () => {
+        this.enviando.set(false);
+        this.toast.exito('Cuenta creada. ¡Bienvenido a Evently!');
+        this.router.navigate(['/onboarding']);
+      },
+      error: (error: unknown) => {
+        this.enviando.set(false);
+        // Si el backend señala un campo concreto, se muestra junto al campo
+        if (esErrorApp(error) && error.detalles) {
+          for (const [campo, mensaje] of Object.entries(error.detalles)) {
+            this.registroForm.get(campo)?.setErrors({ servidor: mensaje });
+          }
+        }
+        this.errorMensaje.set(mensajeDeError(error, 'No se ha podido crear la cuenta.'));
+      }
+    });
   }
 }

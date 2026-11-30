@@ -26,6 +26,14 @@
 }
 
 @layer components {
+  /* Enlace para saltar la navegación con el teclado: solo visible al recibir el foco */
+  .saltar-contenido {
+    @apply absolute left-4 -top-16 z-[200] rounded-[12px] bg-white px-4 py-2 font-semibold text-[#0b5d3b] shadow-lg;
+  }
+  .saltar-contenido:focus {
+    @apply top-4;
+  }
+
   /* TARJETA GLOBAL: La base blanca con bordes redondeados y sombra suave de los mockups */
   .card {
     @apply bg-white rounded-[16px] p-6 shadow-[0_4px_12px_rgba(0,0,0,0.04)] border border-gray-100;

@@ -35,6 +35,14 @@ function gestorErrores(err, req, res, next) {
     });
   }
 
+  // Clave única duplicada (por ejemplo, dos registros simultáneos con el mismo email)
+  if (err && err.code === 11000) {
+    const campo = Object.keys(err.keyPattern || err.keyValue || {})[0];
+    const mensaje =
+      campo === 'email' ? 'Ya existe un usuario registrado con ese email' : 'El recurso ya existe';
+    return res.status(409).json({ mensaje });
+  }
+
   // Cuerpo JSON mal formado (lo detecta express.json)
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ mensaje: 'El cuerpo de la petición no es un JSON válido' });

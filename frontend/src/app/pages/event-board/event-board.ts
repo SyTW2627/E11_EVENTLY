@@ -3,36 +3,10 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EventCardComponent } from '../../components/event-card/event-card';
 import { ApiService } from '../../core/services/api';
+import { Evento, RespuestaEventos, mensajeDeError } from '../../core/models';
 
-export interface Evento {
-  _id: string;
-  titulo: string;
-  descripcion?: string;
-  disciplina: string;
-  nivel: string;
-  ubicacion: {
-    instalacion: string;
-    zona: string;
-  };
-  fechaInicio: string;
-  fechaFin: string;
-  aforoMin: number;
-  aforoMax: number;
-  estado: 'activo' | 'cancelado';
-  inscritos: { usuario: { _id: string; nombre: string }; fechaInscripcion: string }[];
-  plazasLibres?: number;
-  completo?: boolean;
-}
-
-export interface RespuestaEventos {
-  eventos: Evento[];
-  paginacion: {
-    total: number;
-    pagina: number;
-    limite: number;
-    totalPaginas: number;
-  };
-}
+// Los tipos viven en core/models; se reexportan por compatibilidad con los tests existentes
+export type { Evento, RespuestaEventos } from '../../core/models';
 
 @Component({
   selector: 'app-event-board',
@@ -100,7 +74,7 @@ export class EventBoardComponent implements OnInit {
         this.procesandoEventoId.set(null);
       },
       error: (err) => {
-        const msg = err?.error?.mensaje || 'No se pudo completar la inscripción.';
+        const msg = mensajeDeError(err, 'No se pudo completar la inscripción.');
         // Si el backend avisa de que ya estaba inscrito, sincronizamos el botón
         if (err?.status === 409 && msg.toLowerCase().includes('ya estás inscrito')) {
           this.eventosInscritos.update((mapa) => ({ ...mapa, [eventoId]: true }));
@@ -125,7 +99,7 @@ export class EventBoardComponent implements OnInit {
         this.procesandoEventoId.set(null);
       },
       error: (err) => {
-        const msg = err?.error?.mensaje || 'No se pudo procesar la baja.';
+        const msg = mensajeDeError(err, 'No se pudo procesar la baja.');
         this.feedbackMensaje.set({ tipo: 'error', texto: msg });
         this.procesandoEventoId.set(null);
       }

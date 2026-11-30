@@ -1,5 +1,5 @@
-// Extiende el test de Playwright con una conexión a MongoDB por worker, necesaria para crear
-// los usuarios de prueba (el registro de la API todavía no guarda usuarios en la base de datos).
+// Extiende el test de Playwright con una conexión a MongoDB por worker, necesaria para comprobar
+// el estado real de la base de datos desde los tests (por ejemplo, el aforo tras inscripciones simultáneas).
 import { test as base, expect } from '@playwright/test';
 import { conectar, desconectar } from './bd';
 

@@ -26,7 +26,11 @@ describe('EventBoardComponent', () => {
         aforoMin: 6,
         aforoMax: 14,
         estado: 'activo',
-        inscritos: []
+        inscritos: [],
+        organizador: { _id: 'org', nombre: 'Organizador' },
+        plazasLibres: 0,
+        completo: false,
+        finalizado: false
       },
       {
         _id: '2',
@@ -39,7 +43,11 @@ describe('EventBoardComponent', () => {
         aforoMin: 4,
         aforoMax: 4,
         estado: 'activo',
-        inscritos: []
+        inscritos: [],
+        organizador: { _id: 'org', nombre: 'Organizador' },
+        plazasLibres: 0,
+        completo: false,
+        finalizado: false
       }
     ],
     paginacion: { total: 2, pagina: 1, limite: 10, totalPaginas: 1 }

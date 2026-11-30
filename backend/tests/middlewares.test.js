@@ -83,27 +83,74 @@ describe('Middlewares: verificarToken (protección de rutas)', () => {
   const mainApp = require('../src/app');
   const secret = process.env.JWT_SECRET || 'secreto_temporal_evently_2026';
 
+  // POST /api/events exige sesión; la lectura del tablón es pública (ver autenticacionOpcional)
   test('devuelve 401 si no se envía cabecera Authorization', async () => {
-    const res = await request(mainApp).get('/api/events');
+    const res = await request(mainApp).post('/api/events').send({});
     expect(res.status).toBe(401);
-    expect(res.body.message).toMatch(/token/i);
+    expect(res.body.mensaje).toMatch(/token/i);
   });
 
-  test('devuelve 400 si el token JWT es inválido o manipulado', async () => {
+  test('devuelve 401 si el token JWT es inválido o manipulado', async () => {
     const res = await request(mainApp)
-      .get('/api/events')
-      .set('Authorization', 'Bearer token_falso_invalido');
-    expect(res.status).toBe(400);
-    expect(res.body.message).toMatch(/inválido|expirado/i);
+      .post('/api/events')
+      .set('Authorization', 'Bearer token_falso_invalido')
+      .send({});
+    expect(res.status).toBe(401);
+    expect(res.body.mensaje).toMatch(/inválido/i);
   });
 
-  test('devuelve 400 si el token JWT está caducado', async () => {
+  test('devuelve 401 con un mensaje de sesión caducada si el token JWT ha expirado', async () => {
+    const tokenExpirado = jwt.sign({ usuario: { email: 'test@mail.com' } }, secret, {
+      expiresIn: '-10s',
+    });
+    const res = await request(mainApp)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${tokenExpirado}`)
+      .send({});
+    expect(res.status).toBe(401);
+    expect(res.body.mensaje).toMatch(/caducado/i);
+  });
+
+  test('en una ruta pública, un token caducado también devuelve 401', async () => {
     const tokenExpirado = jwt.sign({ usuario: { email: 'test@mail.com' } }, secret, {
       expiresIn: '-10s',
     });
     const res = await request(mainApp)
       .get('/api/events')
       .set('Authorization', `Bearer ${tokenExpirado}`);
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('Middlewares: rutas desconocidas, duplicados y CORS', () => {
+  const mainApp = require('../src/app');
+
+  test('una ruta de la API que no existe devuelve 404 en JSON', async () => {
+    const res = await request(mainApp).get('/api/no-existe');
+    expect(res.status).toBe(404);
+    expect(res.body.mensaje).toContain('/api/no-existe');
+  });
+
+  test('un error de clave duplicada de MongoDB se traduce a 409', async () => {
+    const app = express();
+    app.get('/duplicado', (req, res, next) => {
+      const err = new Error('E11000 duplicate key error');
+      err.code = 11000;
+      err.keyPattern = { email: 1 };
+      next(err);
+    });
+    app.use(gestorErrores);
+
+    const res = await request(app).get('/duplicado');
+    expect(res.status).toBe(409);
+    expect(res.body.mensaje).toBe('Ya existe un usuario registrado con ese email');
+  });
+
+  test('CORS solo autoriza los orígenes configurados', async () => {
+    const permitido = await request(mainApp).get('/api/ping').set('Origin', 'http://localhost:4200');
+    expect(permitido.headers['access-control-allow-origin']).toBe('http://localhost:4200');
+
+    const ajeno = await request(mainApp).get('/api/ping').set('Origin', 'https://malicioso.example');
+    expect(ajeno.headers['access-control-allow-origin']).toBeUndefined();
   });
 });

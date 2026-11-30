@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
-import { AuthService } from '../../services/auth/auth'; 
+import { AuthService } from '../../core/services/auth';
+import { ToastService } from '../../core/services/toast';
 
 @Component({
   selector: 'app-header',
@@ -11,20 +12,32 @@ import { AuthService } from '../../services/auth/auth';
 })
 export class Header {
   private authService = inject(AuthService);
+  private toast = inject(ToastService);
   private router = inject(Router);
 
-  // Al usar un 'get', Angular lo evalúa dinámicamente. 
-  // Devolverá true si existe el token en el navegador, y false si no.
+  readonly usuario = this.authService.usuario;
+
+  // Reactivo: la cabecera cambia en cuanto se inicia o se cierra la sesión.
+  readonly estaAutenticado = this.authService.estaAutenticado;
+
   get isLoggedIn(): boolean {
-    return !!localStorage.getItem('auth_token');
+    return this.estaAutenticado();
   }
 
-  // Método listo para tu botón de (click)="logout()" en el HTML
+  // Iniciales del usuario para el avatar (máximo dos letras).
+  readonly iniciales = computed(() => {
+    const nombre = this.usuario()?.nombre?.trim();
+    if (!nombre) return '?';
+    return nombre
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((parte) => parte.charAt(0).toUpperCase())
+      .join('');
+  });
+
   logout() {
-    // Borramos el rastro
-    localStorage.removeItem('auth_token');
-    
-    // Lo mandamos al login
+    this.authService.logout();
+    this.toast.info('Has cerrado la sesión.');
     this.router.navigate(['/login']);
   }
 }

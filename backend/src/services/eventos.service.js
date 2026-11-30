@@ -3,7 +3,10 @@
 const Evento = require('../models/Evento');
 const Usuario = require('../models/Usuario');
 const ErrorApi = require('../utils/ErrorApi');
-const { DISCIPLINAS } = require('../utils/constantes');
+const { DISCIPLINAS, NIVELES } = require('../utils/constantes');
+
+const NIVELES_EVENTO = [...NIVELES, 'todos'];
+const ID_VALIDO = /^[0-9a-fA-F]{24}$/;
 
 // Campos que el cliente puede enviar al crear o editar un evento. Cualquier otro
 // (organizador, estado, inscritos, comentarios...) se ignora.
@@ -56,24 +59,27 @@ function filtrarCampos(cuerpo) {
   return datos;
 }
 
-// El middleware de autenticación deja en req.usuario los datos del token ({ email, rol }),
-// sin el id. Se busca el usuario en la base de datos por su email para obtener el id.
+// El middleware de autenticación deja en req.usuario los datos del token ({ id, email, rol }).
+// Se busca el usuario por su id y, si el token no lo trae (tokens antiguos), por su email.
 async function obtenerUsuarioAutenticado(datosToken) {
+  const id = datosToken && typeof datosToken.id === 'string' && ID_VALIDO.test(datosToken.id) ? datosToken.id : '';
   const email = datosToken && typeof datosToken.email === 'string' ? datosToken.email.trim().toLowerCase() : '';
-  if (!email) {
+  if (!id && !email) {
     throw new ErrorApi(401, 'El token no identifica a ningún usuario');
   }
 
-  const usuario = await Usuario.findOne({ email }).select('_id nombre');
+  const usuario = id
+    ? await Usuario.findById(id).select('_id nombre')
+    : await Usuario.findOne({ email }).select('_id nombre');
   if (!usuario) {
-    throw new ErrorApi(401, 'El usuario del token no existe');
+    throw new ErrorApi(401, 'El usuario de la sesión ya no existe. Vuelve a iniciar sesión.');
   }
   return usuario;
 }
 
 // Comprueba el formato del id y devuelve el evento, o lanza 400/404.
 async function buscarEvento(id) {
-  if (typeof id !== 'string' || !/^[0-9a-fA-F]{24}$/.test(id)) {
+  if (typeof id !== 'string' || !ID_VALIDO.test(id)) {
     throw new ErrorApi(400, 'El id del evento no tiene un formato válido');
   }
 
@@ -105,13 +111,31 @@ async function formatearEvento(evento, idUsuario) {
   return json;
 }
 
-// SCRUM-83 y SCRUM-84: listado de eventos activos con paginación y filtros (disciplina, zona, fecha).
-async function listarEventosActivos({ page = 1, limit = 10, disciplina, zona, fecha } = {}) {
+// SCRUM-83 y SCRUM-84: listado de eventos activos y no terminados con paginación, búsqueda
+// por texto (q) y filtros (disciplina, nivel, zona, fecha).
+async function listarEventosActivos({ page = 1, limit = 10, q, disciplina, nivel, zona, fecha } = {}) {
   const pagina = Math.max(1, parseInt(page, 10) || 1);
   const limite = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
   const skip = (pagina - 1) * limite;
 
-  const filtro = { estado: 'activo' };
+  const filtro = { estado: 'activo', fechaFin: { $gt: new Date() } };
+
+  // Búsqueda por texto en el título y en la instalación (parcial, sin distinguir mayúsculas)
+  if (typeof q === 'string' && q.trim() !== '') {
+    const patron = new RegExp(escaparRegex(q.trim().slice(0, 80)), 'i');
+    filtro.$or = [{ titulo: patron }, { 'ubicacion.instalacion': patron }];
+  }
+
+  // Filtro por nivel: un evento abierto a todos los niveles encaja con cualquier nivel
+  if (typeof nivel === 'string' && nivel.trim() !== '') {
+    const nivelLimpio = nivel.trim().toLowerCase();
+    if (!NIVELES_EVENTO.includes(nivelLimpio)) {
+      throw new ErrorApi(400, 'Los datos enviados no son válidos', {
+        nivel: `El nivel '${nivel}' no es válido. Valores permitidos: ${NIVELES_EVENTO.join(', ')}`,
+      });
+    }
+    filtro.nivel = nivelLimpio === 'todos' ? 'todos' : { $in: [nivelLimpio, 'todos'] };
+  }
 
   // SCRUM-84: filtro por disciplina
   if (typeof disciplina === 'string' && disciplina.trim() !== '') {
@@ -185,11 +209,11 @@ async function crearEvento(cuerpo, datosToken) {
   return formatearEvento(evento, usuario._id);
 }
 
-// SCRUM-49: detalle de un evento.
+// SCRUM-49: detalle de un evento. Sin sesión se puede consultar, pero sin comentarios.
 async function obtenerDetalle(id, datosToken) {
-  const usuario = await obtenerUsuarioAutenticado(datosToken);
+  const usuario = datosToken ? await obtenerUsuarioAutenticado(datosToken) : null;
   const evento = await buscarEvento(id);
-  return formatearEvento(evento, usuario._id);
+  return formatearEvento(evento, usuario ? usuario._id : null);
 }
 
 // Solo el organizador puede modificar o cancelar su evento.
@@ -259,7 +283,7 @@ async function cancelarEvento(id, datosToken) {
 // peticiones simultáneas nunca pueden superar aforoMax ni inscribir dos veces al mismo usuario.
 async function inscribirseEvento(id, datosToken) {
   const usuario = await obtenerUsuarioAutenticado(datosToken);
-  if (typeof id !== 'string' || !/^[0-9a-fA-F]{24}$/.test(id)) {
+  if (typeof id !== 'string' || !ID_VALIDO.test(id)) {
     throw new ErrorApi(400, 'El id del evento no tiene un formato válido');
   }
 
@@ -331,6 +355,8 @@ async function darseDeBajaEvento(id, datosToken) {
 }
 
 module.exports = {
+  obtenerUsuarioAutenticado,
+  formatearEvento,
   listarEventosActivos,
   crearEvento,
   obtenerDetalle,

@@ -1,67 +1,73 @@
 <div class="flex items-center justify-center min-h-[85vh] p-4">
   <div class="card w-full max-w-md sm:p-8 p-6">
-    
+
     <!-- Bloque de Branding y Bienvenida -->
     <div class="flex flex-col items-center mb-8 text-center">
-      <div class="w-12 h-12 bg-[#0a5c36] text-white rounded-xl flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shadow-green-900/20">Q</div>
-      <h2 class="text-2xl font-bold text-gray-900">Bienvenido de nuevo</h2>
+      <div class="w-12 h-12 bg-[#0a5c36] text-white rounded-xl flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shadow-green-900/20" aria-hidden="true">E</div>
+      <h1 class="text-2xl font-bold text-gray-900">Bienvenido de nuevo</h1>
       <p class="text-gray-500 text-sm mt-1.5">Inicia sesión para organizar tu próximo partido</p>
     </div>
-    
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-      
+
+    @if (errorMensaje()) {
+      <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
+        {{ errorMensaje() }}
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4" novalidate>
+
       <!-- Campo Email -->
       <div class="flex flex-col gap-1.5">
         <label for="email" class="text-sm font-semibold text-gray-700">Correo electrónico</label>
-        <input 
-          id="email" 
-          type="email" 
-          formControlName="email" 
-          class="input-base" 
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="input-base"
           placeholder="tu@email.com"
+          autocomplete="email"
+          [attr.aria-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+          aria-describedby="email-error"
         >
-        
-        @if (loginForm.get('email')?.touched && loginForm.get('email')?.hasError('required')) {
-          <span class="text-red-500 text-xs font-medium mt-1">El email es obligatorio.</span>
-        }
-        @if (loginForm.get('email')?.touched && loginForm.get('email')?.hasError('email')) {
-          <span class="text-red-500 text-xs font-medium mt-1">Formato de email inválido.</span>
-        }
+        <span id="email-error" class="text-red-600 text-xs font-medium">
+          @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
+            El email es obligatorio.
+          } @else if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
+            El formato del email no es válido.
+          }
+        </span>
       </div>
 
       <!-- Campo Contraseña -->
       <div class="flex flex-col gap-1.5">
-        <div class="flex justify-between items-center">
-          <label for="password" class="text-sm font-semibold text-gray-700">Contraseña</label>
-          <a href="#" class="text-xs font-medium text-[#0a5c36] hover:underline">¿La has olvidado?</a>
-        </div>
-        <input 
-          id="password" 
-          type="password" 
-          formControlName="password" 
-          class="input-base" 
+        <label for="password" class="text-sm font-semibold text-gray-700">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          class="input-base"
           placeholder="••••••••"
+          autocomplete="current-password"
+          [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+          aria-describedby="password-error"
         >
-        
-        @if (loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')) {
-          <span class="text-red-500 text-xs font-medium mt-1">La contraseña es obligatoria.</span>
-        }
-        @if (loginForm.get('password')?.touched && loginForm.get('password')?.hasError('minlength')) {
-          <span class="text-red-500 text-xs font-medium mt-1">Mínimo 6 caracteres.</span>
-        }
+        <span id="password-error" class="text-red-600 text-xs font-medium">
+          @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+            La contraseña es obligatoria.
+          }
+        </span>
       </div>
 
       <!-- Botón Enviar -->
-      <button type="submit" class="btn-primary w-full mt-4 py-3 text-base">
-        Entrar a mi cuenta
+      <button type="submit" class="btn-primary w-full mt-4 py-3 text-base" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+        {{ enviando() ? 'Entrando…' : 'Entrar a mi cuenta' }}
       </button>
     </form>
 
-    <!-- Enlace al registro (¡Corregido!) -->
     <div class="mt-6 text-center text-sm text-gray-600">
-      ¿Aún no tienes cuenta? 
+      ¿Aún no tienes cuenta?
       <a routerLink="/registro" class="text-[#0a5c36] font-semibold hover:underline">Regístrate gratis</a>
     </div>
-    
+
   </div>
 </div>
