@@ -1,6 +1,6 @@
 <div class="pagina pagina--estrecha">
   <a routerLink="/eventos" class="enlace-volver">
-    <span aria-hidden="true">←</span> Volver al tablón
+    <app-icon name="flecha-izquierda" [size]="18" /> Volver al tablón
   </a>
 
   @if (cargando()) {
@@ -14,6 +14,7 @@
     <p class="sr-only" role="status">Cargando evento…</p>
   } @else if (error(); as err) {
     <div class="estado-vacio" [class.estado-vacio--error]="err.status !== 404" role="alert">
+      <app-ilustracion [nombre]="err.status === 404 || err.status === 400 ? 'no-encontrada' : 'error'" [ancho]="140" />
       @if (err.status === 404 || err.status === 400) {
         <p class="estado-vacio__titulo">Este evento no existe</p>
         <p class="estado-vacio__texto">Puede que el enlace esté mal o que el evento se haya eliminado.</p>
@@ -25,30 +26,34 @@
       }
     </div>
   } @else if (evento(); as ev) {
-    <article class="ficha" aria-labelledby="titulo-evento">
+    <article class="ficha {{ claseDeporte() }}" aria-labelledby="titulo-evento">
       <header class="ficha__cabecera">
-        <div class="flex flex-wrap gap-2">
-          <span class="insignia insignia--disciplina">{{ disciplina() }}</span>
-          <span class="insignia insignia--{{ estado() }}">{{ nombreEstado() }}</span>
-          @if (organizo()) {
-            <span class="insignia insignia--organizador">Organizas este evento</span>
-          } @else if (inscrito()) {
-            <span class="insignia insignia--inscrito">Estás inscrito</span>
-          }
+        <span class="icono-deporte icono-deporte--grande" aria-hidden="true"><app-icon [name]="iconoDeporte()" [size]="36" /></span>
+        <div class="ficha__encabezado">
+          <p class="eyebrow">{{ disciplina() }}</p>
+          <h1 id="titulo-evento" class="ficha__titulo">{{ ev.titulo }}</h1>
+          <p class="ficha__organizador"><app-icon name="organizador" [size]="16" />Organiza <strong>{{ ev.organizador.nombre }}</strong></p>
+          <div class="flex flex-wrap gap-2">
+            <span class="insignia insignia--{{ estado() }}"><app-icon [name]="iconoEstado()" [size]="14" />{{ nombreEstado() }}</span>
+            @if (organizo()) {
+              <span class="insignia insignia--organizador"><app-icon name="organizador" [size]="14" />Organizas este evento</span>
+            } @else if (inscrito()) {
+              <span class="insignia insignia--inscrito"><app-icon name="exito" [size]="14" />Estás inscrito</span>
+            }
+          </div>
         </div>
-        <h1 id="titulo-evento" class="ficha__titulo">{{ ev.titulo }}</h1>
-        <p class="ficha__organizador">Organiza <strong>{{ ev.organizador.nombre }}</strong></p>
       </header>
 
       @if (estado() === 'cancelado') {
-        <div class="aviso aviso--peligro" role="status">El organizador ha cancelado este evento.</div>
+        <div class="aviso aviso--peligro aviso--con-icono" role="status"><app-icon name="cancelar" [size]="20" />El organizador ha cancelado este evento.</div>
       } @else if (estado() === 'finalizado') {
-        <div class="aviso aviso--neutro" role="status">Este evento ya se ha celebrado.</div>
+        <div class="aviso aviso--neutro aviso--con-icono" role="status"><app-icon name="reloj" [size]="20" />Este evento ya se ha celebrado.</div>
       }
 
       <div class="ficha__cuerpo">
         <dl class="ficha__datos">
           <div class="dato">
+            <span class="dato__icono" aria-hidden="true"><app-icon name="calendario" [size]="20" /></span>
             <dt>Cuándo</dt>
             <dd>
               <time [attr.datetime]="ev.fechaInicio" class="capitalizar">{{ ev.fechaInicio | date: "EEEE d 'de' MMMM 'de' y" }}</time><br>
@@ -56,14 +61,17 @@
             </dd>
           </div>
           <div class="dato">
+            <span class="dato__icono" aria-hidden="true"><app-icon name="ubicacion" [size]="20" /></span>
             <dt>Dónde</dt>
             <dd>{{ ev.ubicacion.instalacion }}<br><span class="texto-secundario">{{ ev.ubicacion.zona }}</span></dd>
           </div>
           <div class="dato">
+            <span class="dato__icono" aria-hidden="true"><app-icon name="nivel" [size]="20" /></span>
             <dt>Nivel</dt>
             <dd>{{ nivel() }}</dd>
           </div>
           <div class="dato">
+            <span class="dato__icono" aria-hidden="true"><app-icon name="personas" [size]="20" /></span>
             <dt>Aforo</dt>
             <dd>Mínimo {{ ev.aforoMin }} · máximo {{ ev.aforoMax }} personas</dd>
           </div>
@@ -85,6 +93,7 @@
             <div class="barra__relleno" [style.width.%]="porcentaje()" [class.barra__relleno--completo]="plazas() === 0"></div>
           </div>
           <p class="ficha__plazas" [class.texto-completo]="plazas() === 0">
+            <app-icon [name]="plazas() === 0 ? 'completo' : 'plaza-libre'" [size]="18" />
             @if (plazas() === 0) { No quedan plazas libres }
             @else if (plazas() === 1) { Queda 1 plaza libre }
             @else { Quedan {{ plazas() }} plazas libres }
@@ -109,23 +118,24 @@
       <footer class="ficha__acciones">
         @if (organizo()) {
           @if (editable()) {
-            <a [routerLink]="['/eventos', ev._id, 'editar']" class="btn btn--primario">Editar evento</a>
-            <button type="button" class="btn btn--peligro-suave" (click)="confirmandoCancelacion.set(true)">Cancelar evento</button>
+            <a [routerLink]="['/eventos', ev._id, 'editar']" class="btn btn--primario"><app-icon name="editar" [size]="18" />Editar evento</a>
+            <button type="button" class="btn btn--peligro-suave" (click)="confirmandoCancelacion.set(true)"><app-icon name="cancelar" [size]="18" />Cancelar evento</button>
           } @else {
             <p class="texto-secundario">Este evento ya no se puede modificar.</p>
           }
         } @else if (!estaAutenticado()) {
           @if (estado() === 'abierto') {
-            <a routerLink="/login" [queryParams]="{ redirect: '/eventos/' + ev._id }" class="btn btn--primario">Inicia sesión para apuntarte</a>
+            <a routerLink="/login" [queryParams]="{ redirect: '/eventos/' + ev._id }" class="btn btn--primario"><app-icon name="entrar" [size]="18" />Inicia sesión para apuntarte</a>
           }
         } @else if (inscrito()) {
           @if (estado() !== 'finalizado' && estado() !== 'cancelado') {
             <button type="button" class="btn btn--peligro-suave" (click)="confirmandoBaja.set(true)" [disabled]="procesando()">
-              Darme de baja
+              <app-icon name="salir" [size]="18" />Darme de baja
             </button>
           }
         } @else if (estado() === 'abierto') {
           <button type="button" class="btn btn--primario btn--grande" (click)="inscribirse()" [disabled]="procesando()" [attr.aria-busy]="procesando()">
+            @if (!procesando()) { <app-icon name="plaza-libre" [size]="20" /> }
             {{ procesando() ? 'Apuntándote…' : 'Apuntarme' }}
           </button>
         } @else if (estado() === 'completo') {

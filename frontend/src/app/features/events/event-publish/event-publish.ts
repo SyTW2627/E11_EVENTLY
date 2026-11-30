@@ -16,6 +16,9 @@ import {
   mensajeDeError,
 } from '../../../core/models';
 import { esOrganizador } from '../../../core/utils/evento.utils';
+import { IconComponent } from '../../../shared/components/icon/icon';
+import { IlustracionComponent } from '../../../shared/components/ilustracion/ilustracion';
+import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
 
 const dosDigitos = (n: number) => String(n).padStart(2, '0');
 const fechaLocal = (d: Date) => `${d.getFullYear()}-${dosDigitos(d.getMonth() + 1)}-${dosDigitos(d.getDate())}`;
@@ -65,7 +68,7 @@ export function validarEvento(form: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-event-publish',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, IlustracionComponent],
   templateUrl: './event-publish.html',
   styleUrls: ['./event-publish.scss']
 })
@@ -90,6 +93,15 @@ export class EventPublishComponent {
   readonly errorCarga = signal('');
   readonly errorEnvio = signal('');
   readonly inscritosActuales = signal(1);
+
+  // Icono y color del deporte elegido (genérico mientras no se elija ninguno)
+  iconoDeporteSeleccionado() {
+    return iconoDeporte(this.publishForm.controls.disciplina.value);
+  }
+
+  claseDeporteSeleccionado() {
+    return claseDeporte(this.publishForm.controls.disciplina.value);
+  }
 
   // Aviso bajo la hora de fin cuando el evento acaba pasada la medianoche
   finAlDiaSiguiente(): boolean {

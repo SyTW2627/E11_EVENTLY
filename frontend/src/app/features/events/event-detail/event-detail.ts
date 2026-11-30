@@ -17,11 +17,15 @@ import {
   porcentajeOcupacion,
 } from '../../../core/utils/evento.utils';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { IconComponent } from '../../../shared/components/icon/icon';
+import { IlustracionComponent } from '../../../shared/components/ilustracion/ilustracion';
+import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
+import { ICONO_ESTADO } from '../../../shared/icons/estados';
 
 // Ficha de un evento: datos completos, ocupación, participantes y acciones según el usuario.
 @Component({
   selector: 'app-event-detail',
-  imports: [DatePipe, RouterLink, ConfirmDialogComponent],
+  imports: [DatePipe, RouterLink, ConfirmDialogComponent, IconComponent, IlustracionComponent],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',
 })
@@ -51,6 +55,9 @@ export class EventDetailComponent {
   readonly plazas = computed(() => (this.evento() ? plazasLibres(this.evento()!) : 0));
   readonly porcentaje = computed(() => (this.evento() ? porcentajeOcupacion(this.evento()!) : 0));
   readonly disciplina = computed(() => nombreDisciplina(this.evento()?.disciplina ?? ''));
+  readonly iconoDeporte = computed(() => iconoDeporte(this.evento()?.disciplina ?? ''));
+  readonly claseDeporte = computed(() => claseDeporte(this.evento()?.disciplina ?? ''));
+  readonly iconoEstado = computed(() => ICONO_ESTADO[this.estado()]);
   readonly nivel = computed(() => nombreNivel(this.evento()?.nivel ?? ''));
   readonly editable = computed(() => this.organizo() && this.estado() !== 'cancelado' && this.estado() !== 'finalizado');
 

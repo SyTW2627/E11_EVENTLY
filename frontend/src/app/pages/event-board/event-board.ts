@@ -2,6 +2,8 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventCardComponent } from '../../components/event-card/event-card';
+import { IconComponent } from '../../shared/components/icon/icon';
+import { IlustracionComponent } from '../../shared/components/ilustracion/ilustracion';
 import { EventosService } from '../../core/services/eventos';
 import { AuthService } from '../../core/services/auth';
 import { ToastService } from '../../core/services/toast';
@@ -22,7 +24,7 @@ const FILTROS_VACIOS: Required<FiltrosEventos> = { q: '', disciplina: '', nivel:
 // Tablón público de eventos: búsqueda, filtros sincronizados con la URL y carga progresiva.
 @Component({
   selector: 'app-event-board',
-  imports: [EventCardComponent, FormsModule, RouterLink],
+  imports: [EventCardComponent, FormsModule, RouterLink, IconComponent, IlustracionComponent],
   templateUrl: './event-board.html',
   styleUrls: ['./event-board.scss']
 })
