@@ -1,6 +1,6 @@
 // Ayudantes compartidos para crear datos de prueba marcados (SCRUM-71).
 import { randomBytes } from 'node:crypto';
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { PREFIJO_TITULO } from './bd';
 
@@ -51,6 +51,7 @@ export async function crearUsuarioAutenticado(
 export interface DatosEvento {
   titulo?: string;
   disciplina?: string;
+  nivel?: string;
   ubicacion?: { instalacion: string; zona: string };
   fechaInicio?: string;
   fechaFin?: string;
@@ -64,6 +65,7 @@ export function datosEvento(cambios: DatosEvento = {}): Required<DatosEvento> {
   return {
     titulo: tituloE2E('Pachanga'),
     disciplina: 'futbol-sala',
+    nivel: 'todos',
     ubicacion: { instalacion: 'Pabellón E2E', zona: 'La Laguna' },
     fechaInicio: new Date(manana).toISOString(),
     fechaFin: new Date(manana + 90 * 60 * 1000).toISOString(),
@@ -85,4 +87,17 @@ export async function crearEventoPorApi(
   });
   expect(respuesta.status(), 'la publicación del evento de prueba debe devolver 201').toBe(201);
   return (await respuesta.json()).evento;
+}
+
+// Abre la sesión en el navegador como la abriría el login: token y usuario en localStorage.
+// Se hace una sola vez (no con addInitScript) para que un logout posterior no se deshaga al navegar.
+export async function abrirSesion(page: Page, usuario: UsuarioPrueba): Promise<void> {
+  await page.goto('/login');
+  await page.evaluate(
+    ([token, datos]) => {
+      localStorage.setItem('auth_token', token);
+      localStorage.setItem('auth_usuario', datos);
+    },
+    [usuario.token, JSON.stringify({ _id: usuario.id, nombre: usuario.nombre, email: usuario.email, nivel: 'principiante' })]
+  );
 }
