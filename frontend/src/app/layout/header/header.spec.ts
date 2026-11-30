@@ -66,4 +66,21 @@ describe('HeaderComponent', () => {
     expect(authSpy.logout).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/login']);
   });
+
+  it('el menú móvil se abre, refleja aria-expanded y se cierra con Escape', () => {
+    autenticado.set(true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const boton = el.querySelector('.boton-menu') as HTMLButtonElement;
+
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    boton.click();
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelector('#menu-movil')?.textContent).toContain('Publicar evento');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(el.querySelector('#menu-movil')).toBeNull();
+  });
 });

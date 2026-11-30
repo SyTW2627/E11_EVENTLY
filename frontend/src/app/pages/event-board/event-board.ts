@@ -52,6 +52,9 @@ export class EventBoardComponent implements OnInit {
   filtros: Required<FiltrosEventos> = { ...FILTROS_VACIOS };
 
   readonly hayFiltros = signal(false);
+  // En móvil los filtros avanzados se pliegan para que se vean antes los eventos
+  readonly filtrosAbiertos = signal(false);
+  readonly numFiltrosAvanzados = signal(0);
 
   ngOnInit(): void {
     // Los filtros se leen de la URL para que se puedan compartir y sobrevivan a una recarga
@@ -67,6 +70,8 @@ export class EventBoardComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMensaje.set('');
     this.hayFiltros.set(Object.values(this.filtros).some((v) => v.trim() !== ''));
+    const { q, ...avanzados } = this.filtros;
+    this.numFiltrosAvanzados.set(Object.values(avanzados).filter((v) => v.trim() !== '').length);
 
     this.eventosService.listar(this.filtros, 1, TAMANO_PAGINA).subscribe({
       next: (res) => {

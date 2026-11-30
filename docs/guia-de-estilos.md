@@ -380,3 +380,46 @@ Notas:
 
 - **Borde de inputs, selects y botones secundarios (corregido)**: el valor original de los mockups, `#C5CFC7`, solo daba 1.60:1 sobre blanco y no cumplía el mínimo de 3:1 que exige WCAG 1.4.11 para los bordes que identifican un control. Se sustituyó por `#7D8B81`, que cumple tanto sobre la superficie como sobre el fondo de página.
 - El borde de tarjeta y la pista de la barra son decorativos: la tarjeta se reconoce por su contenido y la ocupación se lee en el texto de la insignia y en el relleno de la barra, que sí cumplen.
+
+## 5. Sistema de diseño implementado (diciembre 2026)
+
+Los componentes de esta guía están implementados como clases globales en `frontend/src/styles/componentes.scss`, siempre sobre los tokens de `tokens.css`. Tailwind sigue disponible para maquetar (rejillas, márgenes), pero sus colores apuntan a los tokens (`bg-marca`, `text-texto-secundario`, `border-borde-control`…; ver `frontend/tailwind.config.js`). No se usan colores sueltos (`#0a5c36`, `text-gray-500`…) en las plantillas.
+
+### 5.1 Tokens añadidos
+
+| Uso | Variable | Valor |
+| --- | --- | --- |
+| Casi lleno: barra / texto / fondo | `--color-aviso-barra` / `--color-aviso-texto` / `--color-aviso-fondo` | `#B45309` / `#8A3C04` / `#FDF0DC` |
+| Información (insignia «Inscrito») | `--color-info-texto` / `--color-info-fondo` | `#1D4E89` / `#E3EEFB` |
+| Neutro (finalizado, deshabilitado) | `--color-neutro-texto` / `--color-neutro-fondo` | `#3F4B44` / `#ECEFF0` |
+| Acción destructiva | `--color-peligro` / `--color-peligro-hover` | `#B42323` / `#8F1B1B` |
+| Sombras | `--sombra-1`, `--sombra-2`, `--sombra-3` | reposo, hover, diálogos |
+| Transición corta | `--transicion-rapida` | `160ms ease` |
+| Ancho de página | `--ancho-pagina` / `--ancho-pagina-estrecha` | 1200px / 860px |
+
+Todos los pares texto/fondo cumplen contraste AA (comprobado con axe-core en todas las pantallas).
+
+### 5.2 Catálogo de clases
+
+| Componente | Clases |
+| --- | --- |
+| Página | `.pagina`, `.pagina--estrecha`, `.pagina__cabecera`, `.pagina__titulo`, `.pagina__subtitulo`, `.enlace-volver` |
+| Tarjeta genérica | `.tarjeta` |
+| Botón | `.btn` + `--primario`, `--secundario`, `--fantasma`, `--peligro`, `--peligro-suave`, `--deshabilitado`; tamaños `--pequeno`, `--grande` |
+| Insignia de estado | `.insignia` + `--disciplina`, `--abierto`, `--completo`, `--finalizado`, `--cancelado`, `--inscrito`, `--organizador`; `--pequena` |
+| Campo de formulario | `.campo`, `.campo__etiqueta`, `.campo__control` (marca error con `aria-invalid="true"`), `.campo__ayuda`, `.campo__error`, `.campo-fila`, `.campo-fila--tres` |
+| Chips | `.chips`, `.chip`, `.chip--activo` (checkbox oculto con `sr-only`) |
+| Pestañas | `.pestanas`, `.pestana` (`role="tab"` + `aria-selected`), `.pestana__contador` |
+| Aviso en línea | `.aviso` + `--peligro`, `--neutro`, `--info` |
+| Estado vacío / error | `.estado-vacio`, `--compacto`, `--error`, `__titulo`, `__texto` |
+| Esqueleto de carga | `.esqueleto` + `--chip`, `--titulo`, `--linea`, `--corta`, `--barra`, `--campo`, `--fila`, `--avatar`… |
+
+Componentes Angular compartidos: `<app-toasts>` (avisos, `ToastService`), `<app-confirm-dialog>` (diálogo modal con `<dialog>` nativo) y `<app-event-card>`.
+
+### 5.3 Reglas de interfaz
+
+- **Estados completos**: toda pantalla que carga datos muestra esqueleto mientras carga, estado vacío con una acción, error con «Reintentar» y aviso (toast) al terminar una acción.
+- **Formularios**: etiqueta asociada a cada campo, error en línea enlazado con `aria-describedby`, botón deshabilitado y con texto de progreso mientras se envía, y foco en el primer campo con error.
+- **Teclado**: enlace «Saltar al contenido», foco visible (`:focus-visible`), menú móvil con `aria-expanded` que se cierra con Escape, pestañas con flechas y diálogos que atrapan el foco.
+- **Movimiento**: transiciones de 160ms como máximo; se desactivan con `prefers-reduced-motion`.
+- **Responsive**: diseño desde 360px; sin desplazamiento horizontal; en móvil la navegación va en un menú desplegable y los filtros avanzados se pliegan.

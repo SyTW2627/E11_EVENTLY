@@ -1,7 +1,9 @@
 <a href="#contenido" class="saltar-contenido">Saltar al contenido</a>
-<app-header></app-header>
-<main id="contenido" class="contenido-principal" tabindex="-1" style="min-height: 80vh; padding: 20px;">
-  <router-outlet></router-outlet>
-</main>
-<app-footer></app-footer>
+<div class="estructura">
+  <app-header></app-header>
+  <main id="contenido" class="contenido-principal" tabindex="-1">
+    <router-outlet></router-outlet>
+  </main>
+  <app-footer></app-footer>
+</div>
 <app-toasts></app-toasts>

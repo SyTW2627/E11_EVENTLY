@@ -1,49 +1,33 @@
-<div class="flex flex-col items-center justify-center min-h-[85vh] p-4 text-center">
-  
-  <!-- Encabezado con más impacto -->
-  <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-    ¡Bienvenido a <span class="text-[#0a5c36]">Evently</span>!
+<section class="bienvenida" aria-labelledby="titulo-bienvenida">
+  <h1 id="titulo-bienvenida" class="bienvenida__titulo">
+    ¡Bienvenido a <span class="texto-marca">Evently</span>!
   </h1>
-  <p class="text-lg md:text-xl text-gray-500 mb-14 max-w-2xl">
-    Estás a un paso de encontrar tu próximo partido. <span class="font-semibold text-gray-700">¿Cómo funciona esto?</span>
+  <p class="bienvenida__texto">
+    Estás a un paso de encontrar tu próximo partido. <strong>¿Cómo funciona esto?</strong>
   </p>
 
-  <!-- Tarjetas de Pasos (Usamos Grid y ampliamos el ancho máximo) -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full px-4 mb-16">
-    
-    <!-- Paso 1 -->
-    <div class="card flex flex-col items-center md:items-start text-center md:text-left hover:-translate-y-2 hover:shadow-xl transition-all duration-300 border-t-4 border-t-[#0a5c36] sm:p-8">
-      <div class="w-12 h-12 rounded-full bg-green-50 text-[#0a5c36] flex items-center justify-center font-bold text-xl mb-6 shadow-sm">1</div>
-      <h3 class="text-xl font-bold text-gray-900 mb-3">Configura tu perfil</h3>
-      <p class="text-gray-500 text-sm md:text-base leading-relaxed">
-        Dinos a qué juegas y cuál es tu nivel para encontrar eventos que se ajusten a ti.
-      </p>
-    </div>
-
-    <!-- Paso 2 -->
-    <div class="card flex flex-col items-center md:items-start text-center md:text-left hover:-translate-y-2 hover:shadow-xl transition-all duration-300 border-t-4 border-t-[#0a5c36] sm:p-8">
-      <div class="w-12 h-12 rounded-full bg-green-50 text-[#0a5c36] flex items-center justify-center font-bold text-xl mb-6 shadow-sm">2</div>
-      <h3 class="text-xl font-bold text-gray-900 mb-3">Explora el tablón</h3>
-      <p class="text-gray-500 text-sm md:text-base leading-relaxed">
-        Busca partidos cerca de tu zona, revisa las plazas libres y apúntate en un clic.
-      </p>
-    </div>
-
-    <!-- Paso 3 -->
-    <div class="card flex flex-col items-center md:items-start text-center md:text-left hover:-translate-y-2 hover:shadow-xl transition-all duration-300 border-t-4 border-t-[#0a5c36] sm:p-8">
-      <div class="w-12 h-12 rounded-full bg-green-50 text-[#0a5c36] flex items-center justify-center font-bold text-xl mb-6 shadow-sm">3</div>
-      <h3 class="text-xl font-bold text-gray-900 mb-3">Coordina y juega</h3>
-      <p class="text-gray-500 text-sm md:text-base leading-relaxed">
+  <ol class="pasos">
+    <li class="tarjeta paso">
+      <span class="paso__numero" aria-hidden="true">1</span>
+      <h2 class="paso__titulo">Configura tu perfil</h2>
+      <p class="paso__texto">Dinos a qué juegas y cuál es tu nivel para encontrar eventos que se ajusten a ti.</p>
+    </li>
+    <li class="tarjeta paso">
+      <span class="paso__numero" aria-hidden="true">2</span>
+      <h2 class="paso__titulo">Explora el tablón</h2>
+      <p class="paso__texto">Busca partidos cerca de tu zona, revisa las plazas libres y apúntate en un clic.</p>
+    </li>
+    <li class="tarjeta paso">
+      <span class="paso__numero" aria-hidden="true">3</span>
+      <h2 class="paso__titulo">Coordina y juega</h2>
+      <p class="paso__texto">
         Consulta en la ficha del evento quién más se ha apuntado, cuándo y dónde se juega. ¡Y a disfrutar!
       </p>
-    </div>
+    </li>
+  </ol>
 
-  </div>
-
-  <!-- Botón de acción -->
   <div class="flex flex-wrap justify-center gap-3">
     <button type="button" (click)="comenzar()" class="btn btn--primario btn--grande">Configurar mi perfil</button>
     <a routerLink="/eventos" class="btn btn--secundario btn--grande">Ir directamente al tablón</a>
   </div>
-  
-</div>
+</section>

@@ -20,6 +20,25 @@
   @media (min-width: 640px) and (max-width: 1023px) { grid-column: 1 / -1; }
 }
 
+/* Los filtros avanzados se integran en la rejilla en escritorio (display: contents)
+   y se pliegan en móvil tras el botón «Filtros». */
+.panel-filtros__avanzados {
+  display: none;
+  grid-column: 1 / -1;
+  grid-template-columns: inherit;
+  gap: var(--espacio-4);
+
+  &--abierto { display: grid; }
+
+  @media (min-width: 640px) { display: contents; }
+}
+
+.panel-filtros__conmutador {
+  justify-self: start;
+
+  @media (min-width: 640px) { display: none; }
+}
+
 .panel-filtros__acciones {
   display: flex;
   gap: var(--espacio-2);

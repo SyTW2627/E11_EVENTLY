@@ -1,14 +1,17 @@
-import { Component, computed, inject } from '@angular/core';
-import { RouterLink, Router } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { AuthService } from '../../core/services/auth';
 import { ToastService } from '../../core/services/toast';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.scss',
+  host: { '(document:keydown.escape)': 'menuAbierto.set(false)' },
 })
 export class Header {
   private authService = inject(AuthService);
@@ -19,6 +22,16 @@ export class Header {
 
   // Reactivo: la cabecera cambia en cuanto se inicia o se cierra la sesión.
   readonly estaAutenticado = this.authService.estaAutenticado;
+
+  // Menú desplegable en móvil
+  readonly menuAbierto = signal(false);
+
+  constructor() {
+    // Al navegar se cierra el menú móvil
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.menuAbierto.set(false));
+  }
 
   get isLoggedIn(): boolean {
     return this.estaAutenticado();
@@ -36,6 +49,7 @@ export class Header {
   });
 
   logout() {
+    this.menuAbierto.set(false);
     this.authService.logout();
     this.toast.info('Has cerrado la sesión.');
     this.router.navigate(['/login']);
