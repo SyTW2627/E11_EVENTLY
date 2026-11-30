@@ -15,7 +15,16 @@ backend/              API REST con Node.js + Express
   src/utils/          Utilidades
   src/app.js          Instancia de Express
   src/server.js       Arranque: conecta a la BD y escucha
-frontend/             Aplicación Angular
+  scripts/seed.js     Datos de demo (npm run seed)
+  tests/              Tests unitarios (Jest + Supertest)
+frontend/             Aplicación Angular 21 (standalone, signals, Tailwind)
+  src/app/core/       Modelos, servicios, interceptores, guards y utilidades
+  src/app/features/   Pantallas (auth, eventos, perfil, 404)
+  src/app/shared/     Componentes reutilizables (avisos, diálogo)
+  src/environments/   URL de la API por entorno
+e2e/                  Tests End-to-End (Playwright)
+scripts/capturas.mjs  Capturas de pantalla con Playwright
+docs/                 Auditoría, contrato de la API, guía de estilos y capturas
 docker/mongo-init/    Script de inicialización de MongoDB
 docker-compose.yml    MongoDB local
 .env.example          Plantilla de variables de entorno
@@ -27,6 +36,8 @@ docker-compose.yml    MongoDB local
 - Docker y Docker Compose (Docker Desktop en macOS y Windows)
 
 ## Puesta en marcha
+
+Resumen: `cp .env.example .env` → `docker compose up -d` → `cd backend && npm install && npm run seed && npm run dev` → `cd frontend && npm install && npm start` → http://localhost:4200
 
 ### 1. Variables de entorno
 
@@ -67,6 +78,73 @@ Si la conexión es correcta, el log muestra:
 ```
 
 Si MongoDB no está disponible o las credenciales son incorrectas, el backend muestra el error y termina con código 1.
+
+### 4. Variables de entorno del backend
+
+Además de las de MongoDB, el `.env` admite:
+
+| Variable | Por defecto | Uso |
+| --- | --- | --- |
+| `PORT` | `3000` | Puerto de la API |
+| `NODE_ENV` | `development` | En `production` exige `JWT_SECRET` |
+| `JWT_SECRET` | secreto temporal (solo desarrollo) | Firma de los tokens. Genera uno con `openssl rand -hex 32` |
+| `JWT_EXPIRES_IN` | `24h` | Caducidad de la sesión |
+| `CORS_ORIGINS` | `http://localhost:4200` | Orígenes permitidos, separados por comas |
+| `SEED_PASSWORD` | `evently-demo` | Contraseña de los usuarios de demo |
+
+### 5. Datos de demo (opcional)
+
+```bash
+cd backend
+npm run seed            # crea 4 usuarios @demo.evently.test y 8 eventos (idempotente)
+npm run seed:limpiar    # borra solo los datos de demo
+```
+
+Usuarios: `lucia@`, `ivan@`, `marta@` y `carlos@demo.evently.test`, con contraseña `evently-demo`. Son independientes de los datos de los tests E2E (`e2e-...@example.test` y títulos `[E2E]`).
+
+### 6. Frontend
+
+```bash
+cd frontend
+npm install
+npm start               # http://localhost:4200
+npm run build           # build de producción en dist/
+```
+
+En desarrollo, `proxy.conf.json` reenvía `/api` al backend (`http://localhost:3000`), así que no hace falta CORS. La URL de la API se configura en `src/environments/environment*.ts` (`apiUrl`); en producción se espera la API bajo `/api` en el mismo dominio.
+
+## Tests
+
+| Suite | Comando | Necesita |
+| --- | --- | --- |
+| Backend (Jest + Supertest) | `cd backend && npm test` | nada (servicios simulados) |
+| Frontend (Vitest) | `cd frontend && npx ng test --watch=false` | nada |
+| E2E (Playwright) | `npm install && npx playwright install chromium && npm run test:e2e` (en la raíz) | MongoDB en marcha |
+
+Los E2E arrancan el backend y el frontend si no están ya levantados, crean datos marcados (`[E2E]`, `e2e-...@example.test`) y los borran al terminar. `npm run test:e2e:report` abre el informe HTML.
+
+## API
+
+Prefijo `/api`. Errores siempre con la forma `{ "mensaje": "...", "detalles": { "campo": "..." } }`. Detalle del contrato de eventos en [`docs/api-eventos.md`](docs/api-eventos.md).
+
+| Método | Ruta | Sesión | Descripción |
+| --- | --- | --- | --- |
+| GET | `/ping` | no | Comprobación de estado |
+| POST | `/auth/register` | no | Registro (`nombre`, `email`, `password` ≥ 6). 201 con `{ token, usuario }`; 409 si el email existe |
+| POST | `/auth/login` | no | Inicio de sesión. 200 con `{ token, usuario }`; 401 con credenciales incorrectas |
+| GET | `/events` | opcional | Eventos activos y no terminados. Query: `page`, `limit`, `q`, `disciplina`, `nivel`, `zona`, `fecha` |
+| GET | `/events/:id` | opcional | Detalle (comentarios solo para inscritos) |
+| POST | `/events` | sí | Publicar; el organizador queda inscrito y ocupa una plaza |
+| PUT | `/events/:id` | sí (organizador) | Edición parcial; 403 si no eres el organizador |
+| DELETE | `/events/:id` | sí (organizador) | Cancela el evento (no lo borra) |
+| POST | `/events/:id/inscripcion` | sí | Inscripción con control de aforo atómico; 409 si está completo, terminado, cancelado o ya inscrito |
+| DELETE | `/events/:id/inscripcion` | sí | Baja; libera la plaza (el organizador no puede darse de baja) |
+| GET | `/users/me` | sí | Perfil del usuario de la sesión |
+| PUT | `/users/me` | sí | Editar `nombre`, `nivel` y `preferencias` (`disciplinas`, `zona`) |
+| GET | `/users/me/eventos` | sí | Eventos que organizo (incluye cancelados y terminados) |
+| GET | `/users/me/inscripciones` | sí | Eventos en los que participo sin ser el organizador |
+
+Un token inválido o caducado responde **401**; el frontend cierra la sesión y lleva al login conservando la página.
 
 ## Integración continua (CI)
 

@@ -6,7 +6,11 @@ Contrato de los endpoints de publicación, detalle, edición, cancelación e ins
 
 ## Convenciones
 
-- Base: `/api/events`. Todas las rutas requieren la cabecera `Authorization: Bearer <token>`.
+- Base: `/api/events`. `GET /api/events` y `GET /api/events/:id` son públicas (si se envía un token,
+  debe ser válido); el resto requiere la cabecera `Authorization: Bearer <token>`.
+- `GET /api/events` admite `page`, `limit` (máx. 50), `q` (título o instalación), `disciplina`,
+  `nivel` (un evento `todos` encaja con cualquier nivel), `zona` y `fecha` (`YYYY-MM-DD`), y solo
+  devuelve eventos activos que no han terminado.
 - Fechas en ISO 8601 y en UTC (por ejemplo, `2026-11-20T18:00:00Z`). MongoDB las guarda en UTC.
 - Errores con la forma `{ "mensaje": "...", "detalles": { "campo": "mensaje" } }`. `detalles` solo
   aparece cuando el error afecta a campos concretos.
@@ -16,7 +20,7 @@ Contrato de los endpoints de publicación, detalle, edición, cancelación e ins
 | Código | Cuándo |
 | --- | --- |
 | 400 | Datos no válidos, id con formato incorrecto o JSON mal formado |
-| 401 | Sin token, o el usuario del token no existe |
+| 401 | Sin token, token inválido o caducado, o el usuario del token no existe |
 | 403 | El usuario no es el organizador (edición y cancelación) |
 | 404 | El evento no existe |
 | 409 | Operación no permitida por el estado del evento o por el aforo |
@@ -196,7 +200,7 @@ Errores:
 | Código | Mensaje |
 | --- | --- |
 | 400 | `El id del evento no tiene un formato válido` |
-| 401 | Sin token, o el usuario del token no existe |
+| 401 | Sin token, token inválido o caducado, o el usuario del token no existe |
 | 404 | `El evento no existe` |
 | 409 | `No te puedes inscribir en un evento cancelado` |
 | 409 | `No te puedes inscribir en un evento que ya ha terminado` |
@@ -229,13 +233,6 @@ y responde `201` con `{ mensaje, evento }`, donde `evento.plazasLibres` indica l
 
 ## Autenticación
 
-Se reutiliza el middleware `verificarToken` de `routes/events.routes.js`, que deja en `req.usuario`
-los datos del token (`{ email, rol }`). Como el token no incluye el id del usuario, el servicio
-busca el usuario por su email. Si no existe, responde `401`.
-
-Pendiente para el responsable de autenticación:
-
-- Incluir el id del usuario en el token para evitar esa búsqueda.
-- El login todavía no comprueba la contraseña ni que el usuario exista.
-- Con un token inválido o caducado, el middleware responde `400` con `{ message }`. Lo esperado
-  sería `401` con `{ mensaje }`.
+El middleware `middlewares/autenticacion.js` (`verificarToken` y `autenticacionOpcional`) deja en
+`req.usuario` los datos del token (`{ id, email, rol }`) y el servicio busca al usuario por su id.
+Un token inválido o caducado responde `401` con `{ mensaje }`, y el frontend cierra la sesión.
