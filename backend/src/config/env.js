@@ -8,8 +8,26 @@ dotenv.config({
   quiet: true,
 });
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+
+// En desarrollo y en los tests se admite un secreto por defecto para no bloquear el arranque;
+// en producción es obligatorio definir JWT_SECRET.
+const JWT_SECRET_DESARROLLO = 'secreto_temporal_evently_2026';
+if (nodeEnv === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET es obligatorio en producción. Revisa el fichero .env');
+}
+
+// Orígenes que pueden llamar a la API desde el navegador, separados por comas.
+const corsOrigins = (process.env.CORS_ORIGINS || 'http://localhost:4200')
+  .split(',')
+  .map((origen) => origen.trim())
+  .filter(Boolean);
+
 module.exports = {
   port: Number(process.env.PORT) || 3000,
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   mongoUri: process.env.MONGO_URI,
+  jwtSecret: process.env.JWT_SECRET || JWT_SECRET_DESARROLLO,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
+  corsOrigins,
 };
