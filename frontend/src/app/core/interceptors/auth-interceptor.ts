@@ -1,21 +1,15 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthService } from '../../services/auth/auth';
+import { AuthService } from '../services/auth';
+import { environment } from '../../../environments/environment';
 
+// Añade el JWT a las peticiones dirigidas a nuestra API (nunca a otros dominios).
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService);
-  const token = authService.getToken();
+  const token = inject(AuthService).getToken();
+  const esNuestraApi = req.url.startsWith(environment.apiUrl);
 
-  // Si hay token, clonamos la petición y le añadimos la cabecera Authorization
-  if (token) {
-    const authReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-    return next(authReq);
+  if (token && esNuestraApi) {
+    return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
   }
-
-  // Si no hay token, la dejamos pasar tal cual
   return next(req);
 };
