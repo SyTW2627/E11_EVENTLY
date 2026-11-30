@@ -50,6 +50,19 @@ describe('ProfileComponent', () => {
     expect(component.iniciales()).toBe('LO');
   });
 
+  it('el selector de apariencia cambia el tema al momento sin tocar el formulario', () => {
+    const radios = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[name="tema"]')];
+    expect(radios.map((r) => r.value)).toEqual(['sistema', 'claro', 'oscuro']);
+    radios[2].click();
+    fixture.detectChanges();
+    expect(document.documentElement.getAttribute('data-tema')).toBe('oscuro');
+    expect(component.profileForm.dirty).toBe(false);
+    expect(texto()).toContain('Se guarda en este dispositivo');
+    radios[0].click();
+    expect(document.documentElement.hasAttribute('data-tema')).toBe(false);
+    localStorage.clear();
+  });
+
   it('valida el nombre', () => {
     component.profileForm.controls.nombre.setValue('A');
     expect(component.profileForm.controls.nombre.hasError('minlength')).toBe(true);

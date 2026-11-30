@@ -77,6 +77,24 @@
           </div>
         </form>
       }
+
+      <!-- Apariencia: se aplica al momento y se guarda en este dispositivo -->
+      <fieldset class="apariencia">
+        <legend class="campo__etiqueta">Apariencia</legend>
+        <div class="selector-tema">
+          @for (opcion of opcionesTema; track opcion.valor) {
+            <label class="selector-tema__opcion" [class.selector-tema__opcion--activa]="tema.preferencia() === opcion.valor">
+              <input type="radio" name="tema" class="sr-only" [value]="opcion.valor"
+                [checked]="tema.preferencia() === opcion.valor" (change)="tema.elegir(opcion.valor)">
+              <app-icon [name]="opcion.icono" [size]="18" />{{ opcion.nombre }}
+            </label>
+          }
+        </div>
+        <span class="campo__ayuda">
+          @if (tema.preferencia() === 'sistema') { Sigue el modo claro u oscuro de tu dispositivo. }
+          @else { Se guarda en este dispositivo. }
+        </span>
+      </fieldset>
     </section>
 
     <!-- Mis eventos -->

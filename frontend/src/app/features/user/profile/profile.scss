@@ -90,3 +90,51 @@ fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
 
   app-icon { margin-right: 4px; vertical-align: -2px; color: var(--deporte-acento); }
 }
+
+/* Selector de tema (radios ocultos con sr-only, como los chips) */
+.apariencia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: var(--espacio-6) 0 0;
+  padding: var(--espacio-5) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-borde-tarjeta);
+
+  legend { float: left; width: 100%; margin-bottom: var(--espacio-2); padding: 0; }
+}
+
+.selector-tema {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-1);
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde-control);
+  border-radius: var(--radio-control);
+  background: var(--color-fondo-pagina);
+}
+
+.selector-tema__opcion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--espacio-2);
+  border-radius: 9px;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-secundario);
+  font-weight: var(--peso-negrita);
+  cursor: pointer;
+  transition: background-color var(--transicion-rapida), color var(--transicion-rapida);
+
+  &:hover { color: var(--color-texto); }
+  &:focus-within { outline: var(--foco-contorno); outline-offset: var(--foco-separacion); }
+}
+
+.selector-tema__opcion--activa {
+  background: var(--color-superficie);
+  color: var(--color-marca);
+  box-shadow: var(--sombra-1);
+}
