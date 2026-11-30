@@ -44,7 +44,7 @@ jobs:
             backend/package-lock.json
             frontend/package-lock.json
 
-      # El backend resuelve cors y jsonwebtoken desde el node_modules de la raíz
+      # La raíz solo contiene Playwright (tests E2E); se instala para comprobar su lockfile
       - name: Instalar dependencias de la raíz
         run: npm ci --no-audit --no-fund
 
@@ -86,3 +86,29 @@ jobs:
       - name: Ejecutar tests unitarios
         working-directory: frontend
         run: npx ng test --watch=false --reporters=default --reporters=github-actions
+
+  tests-backend:
+    name: Tests unitarios (backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias del backend
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      # Jest + Supertest con los servicios simulados: no necesita MongoDB ni secretos.
+      - name: Ejecutar tests unitarios
+        working-directory: backend
+        run: npm run test:ci
