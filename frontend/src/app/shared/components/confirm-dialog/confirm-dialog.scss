@@ -5,10 +5,10 @@
   border-radius: var(--radio-tarjeta);
   background: var(--color-superficie);
   color: var(--color-texto);
-  box-shadow: 0 24px 60px rgb(20 32 26 / 0.25);
+  box-shadow: var(--sombra-dialogo);
 
   &::backdrop {
-    background: rgb(20 32 26 / 0.45);
+    background: var(--color-velo-dialogo);
   }
 
   &[open] { animation: aparecer 160ms ease-out; }

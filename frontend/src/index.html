@@ -14,7 +14,16 @@
   <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
   <link rel="manifest" href="site.webmanifest">
-  <meta name="theme-color" content="#0b5d3b">
+  <meta name="theme-color" content="#0b5d3b" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <!-- Aplica el tema elegido en el perfil antes de pintar la página (evita el parpadeo). Ver TemaService. -->
+  <script>
+    try {
+      var tema = localStorage.getItem('evently_tema');
+      if (tema === 'claro' || tema === 'oscuro') document.documentElement.setAttribute('data-tema', tema);
+    } catch (e) {}
+  </script>
   <meta name="application-name" content="Evently">
   <meta name="apple-mobile-web-app-title" content="Evently">
 

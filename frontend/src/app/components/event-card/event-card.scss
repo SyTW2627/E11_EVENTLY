@@ -31,7 +31,7 @@
 
 /* Eventos terminados o cancelados: se atenúan sin perder contraste del texto */
 .tarjeta-evento--inactiva {
-  background: #fbfcfa;
+  background: var(--color-superficie-hundida);
 
   .icono-deporte { filter: grayscale(1); }
   &::before { background: var(--color-borde-control); }
@@ -155,7 +155,7 @@
   gap: var(--espacio-3);
   padding: var(--espacio-3) var(--espacio-5);
   border-top: 1px solid var(--color-borde-tarjeta);
-  background: #fbfcfa;
+  background: var(--color-superficie-hundida);
 }
 
 .enlace-detalles {

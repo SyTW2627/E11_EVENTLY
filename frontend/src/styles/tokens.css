@@ -5,6 +5,9 @@
  */
 
 :root {
+  /* Esquema claro por defecto (los controles nativos siguen al tema elegido, no solo al sistema) */
+  color-scheme: light;
+
   /* ---------- Tipografía ---------- */
   --fuente-base: 'Manrope', system-ui, sans-serif;
 
@@ -121,8 +124,26 @@
   --color-deporte-generico: var(--color-neutro-texto);
   --color-deporte-generico-fondo: var(--color-neutro-fondo);
 
+  /* Superficies y detalles que antes eran valores sueltos */
+  --color-superficie-hundida: #fbfcfa;           /* pie de tarjeta, tarjetas inactivas */
+  --color-cabecera-fondo: rgb(255 255 255 / 0.92);
+  --color-placeholder: #6b766f;
+  --color-sobre-peligro: #ffffff;
+  --color-peligro-borde: #e8b4b4;
+  --color-peligro-suave-hover: #f7d4d4;
+  --color-error-fondo-suave: #fff8f8;
+  --color-anillo-foco: rgb(11 93 59 / 0.25);
+  --color-anillo-foco-peligro: rgb(180 35 35 / 0.2);
+  --color-esqueleto-1: #e9ede8;
+  --color-esqueleto-2: #f4f6f2;
+  --color-velo-dialogo: rgb(20 32 26 / 0.45);
+  --sombra-aviso: 0 10px 30px rgb(20 32 26 / 0.14);
+  --sombra-dialogo: 0 24px 60px rgb(20 32 26 / 0.25);
+
   /* Escala tipográfica intermedia y movimiento */
   --texto-titulo-ficha: clamp(26px, 4vw, 34px);
   --texto-eyebrow: 12px;
   --transicion-media: 200ms ease;
 }
+
+/* El modo oscuro está en tema-oscuro.scss: redefine estos mismos tokens. */

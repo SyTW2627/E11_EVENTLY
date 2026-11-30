@@ -23,7 +23,7 @@
   border: 1px solid var(--color-borde-tarjeta);
   background: var(--color-superficie);
   color: var(--color-texto);
-  box-shadow: 0 10px 30px rgb(20 32 26 / 0.14);
+  box-shadow: var(--sombra-aviso);
   animation: entrar 180ms ease-out;
 }
 

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { abrirSesion, crearUsuarioAutenticado } from './utils/datos';
 
 // Identidad visual: favicons, manifest y metadatos responden y no quedan emojis en la interfaz.
 
@@ -20,7 +21,8 @@ test('los iconos, el manifest y la imagen Open Graph enlazados en index.html res
   }
 
   await expect(page.locator('head link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', 'favicon.svg');
-  await expect(page.locator('head meta[name="theme-color"]')).toHaveAttribute('content', '#0b5d3b');
+  await expect(page.locator('head meta[name="theme-color"][media*="light"]')).toHaveAttribute('content', '#0b5d3b');
+  await expect(page.locator('head meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#0f1512');
   await expect(page.locator('head meta[property="og:title"]')).toHaveAttribute('content', /Evently/);
 });
 
@@ -75,4 +77,62 @@ test('no se muestran emojis en las pantallas públicas', async ({ page }) => {
     await page.waitForLoadState('networkidle');
     expect(await page.locator('body').innerText(), ruta).not.toMatch(EMOJI);
   }
+});
+
+test.describe('modo oscuro', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('con el sistema en oscuro la web usa la paleta oscura', async ({ page }) => {
+    await page.goto('/eventos');
+    const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const esquema = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+    expect(fondo).toBe('rgb(15, 21, 18)');
+    expect(esquema).toBe('dark');
+  });
+});
+
+test('con el sistema en claro la web mantiene la paleta clara', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/eventos');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(244, 246, 242)');
+});
+
+const fondoPagina = (page: import('@playwright/test').Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const OSCURO = 'rgb(15, 21, 18)';
+const CLARO = 'rgb(244, 246, 242)';
+
+test('desde el perfil se elige el modo oscuro y se mantiene al recargar y al navegar', async ({ page, request }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const usuario = await crearUsuarioAutenticado(request, 'Tema E2E');
+  await abrirSesion(page, usuario);
+  await page.goto('/perfil');
+
+  const apariencia = page.getByRole('group', { name: 'Apariencia' });
+  await expect(apariencia.getByRole('radio', { name: 'Automático' })).toBeChecked();
+  await apariencia.getByText('Oscuro', { exact: true }).click();
+  await expect(apariencia.getByRole('radio', { name: 'Oscuro' })).toBeChecked();
+  expect(await fondoPagina(page)).toBe(OSCURO);
+
+  await page.reload();
+  expect(await page.evaluate(() => document.documentElement.dataset['tema'])).toBe('oscuro');
+  expect(await fondoPagina(page)).toBe(OSCURO);
+  await page.goto('/eventos');
+  expect(await fondoPagina(page)).toBe(OSCURO);
+});
+
+test('«Claro» se impone aunque el sistema esté en oscuro y «Automático» vuelve a seguirlo', async ({ page, request }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const usuario = await crearUsuarioAutenticado(request, 'Tema E2E');
+  await abrirSesion(page, usuario);
+  await page.goto('/perfil');
+  expect(await fondoPagina(page)).toBe(OSCURO);
+
+  const apariencia = page.getByRole('group', { name: 'Apariencia' });
+  await apariencia.getByText('Claro', { exact: true }).click();
+  expect(await fondoPagina(page)).toBe(CLARO);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+
+  await apariencia.getByText('Automático', { exact: true }).click();
+  expect(await fondoPagina(page)).toBe(OSCURO);
+  expect(await page.evaluate(() => localStorage.getItem('evently_tema'))).toBeNull();
 });

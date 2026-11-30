@@ -19,6 +19,8 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { IlustracionComponent } from '../../../shared/components/ilustracion/ilustracion';
 import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
 import { ICONO_ESTADO } from '../../../shared/icons/estados';
+import { NombreIcono } from '../../../shared/icons/iconos';
+import { PreferenciaTema, TemaService } from '../../../core/services/tema';
 
 type Pestana = 'organizados' | 'inscripciones';
 
@@ -30,6 +32,13 @@ type Pestana = 'organizados' | 'inscripciones';
   styleUrl: './profile.scss'
 })
 export class ProfileComponent implements OnInit {
+  protected readonly tema = inject(TemaService);
+  readonly opcionesTema: { valor: PreferenciaTema; nombre: string; icono: NombreIcono }[] = [
+    { valor: 'sistema', nombre: 'Automático', icono: 'pantalla' },
+    { valor: 'claro', nombre: 'Claro', icono: 'sol' },
+    { valor: 'oscuro', nombre: 'Oscuro', icono: 'luna' },
+  ];
+
   private fb = inject(FormBuilder);
   private usuariosService = inject(UsuariosService);
   private toast = inject(ToastService);

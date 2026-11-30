@@ -494,6 +494,7 @@ Implementación: el registro tipado `frontend/src/app/shared/icons/iconos.ts` (o
 | Acciones | `buscar`, `filtro`, `chevron-abajo`, `chevron-arriba` | Buscador y botón de filtros del tablón |
 | Acciones | `anadir`, `editar`, `cancelar`, `ajustes`, `eliminar`, `compartir` | Publicar, editar, cancelar evento, gestionar y (reservados) eliminar y compartir |
 | Acciones | `entrar`, `salir`, `menu`, `cerrar` | Sesión, menú móvil y cierre de avisos |
+| Apariencia | `pantalla`, `sol`, `luna` | Selector de tema del perfil (Automático, Claro, Oscuro) |
 | Acciones | `flecha-izquierda`, `flecha-derecha` | «Volver» y «Ver detalles» |
 | Estados | `check`, `exito`, `error`, `aviso`, `info` | Guardar, toasts, avisos en línea y diálogos de confirmación |
 
@@ -528,4 +529,42 @@ Fútbol, fútbol sala y baloncesto reutilizan tokens que ya existían; pádel y 
 
 ### 6.6 Modo oscuro
 
-**No se ha activado en la interfaz.** Los tokens lo permitirían, pero varias superficies usan todavía blancos fijos (fondo translúcido de la cabecera, pies de tarjeta, esqueletos de carga) y habría que revisar el contraste de todas las pantallas otra vez. El logotipo y el favicon ya tienen su variante oscura, así que activarlo después solo requiere redefinir los tokens bajo `prefers-color-scheme: dark` y sustituir esos valores fijos.
+Activado: ver §7.
+
+## 7. Modo oscuro (diciembre 2026)
+
+Por defecto la web sigue la preferencia del sistema (`prefers-color-scheme: dark`). En **Mi perfil → Apariencia** cada persona puede elegir **Automático**, **Claro** u **Oscuro**:
+
+- La elección se aplica al momento y se guarda en el dispositivo (`localStorage`, clave `evently_tema`), no en la cuenta. `TemaService` (`core/services/tema.ts`) la aplica con el atributo `data-tema` de `<html>`; con «Automático» se quita el atributo y vuelve a mandar el sistema.
+- Un script en línea de `index.html` aplica la elección guardada antes de pintar la página, así que no hay parpadeo al recargar.
+- La barra del navegador móvil (`theme-color`) sigue también al tema elegido.
+
+Solo se redefinen los tokens: el mixin `tokens-oscuros` de `styles/tema-oscuro.scss` se aplica con `:root[data-tema='oscuro']` y, dentro de `@media (prefers-color-scheme: dark)`, con `:root:not([data-tema='claro'])`. Ningún componente tiene colores propios del modo oscuro. Para que eso funcione, los valores que estaban escritos a mano (fondo translúcido de la cabecera, pie de tarjeta, esqueletos, bordes y fondos de error, sombras, velo del diálogo, anillo de foco, placeholder) pasan a ser tokens nuevos.
+
+También se declara `color-scheme: dark` (los controles nativos —selects, fecha, hora, barras de desplazamiento— se ven oscuros) y `index.html` tiene un `theme-color` para cada esquema (`#0B5D3B` claro, `#0F1512` oscuro).
+
+| Token | Claro | Oscuro |
+| --- | --- | --- |
+| `--color-fondo-pagina` | `#F4F6F2` | `#0F1512` |
+| `--color-superficie` | `#FFFFFF` | `#18201B` |
+| `--color-superficie-hundida` | `#FBFCFA` | `#141B17` |
+| `--color-borde-tarjeta` / `--color-pista-ocupacion` | `#DDE3DB` / `#E4E9E3` | `#2A352E` |
+| `--color-borde-control` | `#7D8B81` | `#6F8076` (3.98:1 sobre superficie) |
+| `--color-texto` | `#14201A` | `#E8EEE9` (14.14:1) |
+| `--color-texto-secundario` | `#3F4B44` | `#B5C1B8` (8.95:1) |
+| `--color-texto-atenuado` | `#4A564F` | `#A3B0A7` (7.39:1) |
+| `--color-marca` | `#0B5D3B` | `#4CC285` (7.42:1 sobre superficie) |
+| `--color-texto-sobre-marca` | `#FFFFFF` | `#06170D` (8.24:1 sobre la marca) |
+| Libre: texto / fondo | `#0B5D3B` / `#DFF2E6` | `#6FD49A` / `#173325` (7.52:1) |
+| Completo: texto / fondo | `#9E1B1B` / `#FBE5E5` | `#FF9E9E` / `#3A1A1A` (7.92:1) |
+| Aviso: texto / fondo | `#8A3C04` / `#FDF0DC` | `#F5B971` / `#3A2812` (8.08:1) |
+| Información: texto / fondo | `#1D4E89` / `#E3EEFB` | `#93C3FF` / `#182A40` (7.96:1) |
+| Peligro (botón) / texto encima | `#B42323` / `#FFFFFF` | `#EF6B6B` / `#1F0909` (6.34:1) |
+| Pádel: acento / fondo | `#5B3A96` / `#EFEAF8` | `#C9B2F7` / `#2A2140` (8.05:1) |
+| Vóley playa: acento / fondo | `#0C5F6E` / `#DEF0F2` | `#79D6E6` / `#12323A` (8.15:1) |
+
+En oscuro la marca pasa a un verde claro con texto oscuro encima, igual que el favicon y el logotipo en su variante oscura, y los botones primarios mantienen el mismo aspecto que el símbolo. El resto de deportes usa los tokens de marca, información y aviso, que ya cambian solos.
+
+Verificación: axe-core da 0 problemas en las 11 vistas, en escritorio y móvil, con el sistema en claro y en oscuro y con el tema forzado en cada sentido; el E2E `e2e/marca.spec.ts` comprueba que el fondo cambia con la preferencia del sistema y con el selector del perfil (también tras recargar). Capturas en `docs/capturas/oscuro/` (`ESQUEMA=dark node scripts/capturas.mjs docs/capturas/oscuro`).
+
+**Para añadir un color nuevo**: defínelo como token en el `:root` de `tokens.css` y en el mixin de `tema-oscuro.scss`, y comprueba el contraste en los dos.
