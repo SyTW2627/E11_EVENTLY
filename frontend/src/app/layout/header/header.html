@@ -1,23 +1,22 @@
 <header class="cabecera">
   <div class="cabecera__barra">
     <a routerLink="/eventos" class="marca" aria-label="Evently, ir al tablón de eventos">
-      <span class="marca__logo" aria-hidden="true">E</span>
-      <span class="marca__nombre">Evently</span>
+      <app-logo [tamano]="34" />
     </a>
 
     <!-- Navegación principal (escritorio) -->
     <nav class="nav" aria-label="Principal">
-      <a routerLink="/eventos" routerLinkActive="nav__enlace--activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="nav__enlace">Tablón</a>
+      <a routerLink="/eventos" routerLinkActive="nav__enlace--activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="nav__enlace"><app-icon name="tablon" [size]="18" />Tablón</a>
       @if (isLoggedIn) {
-        <a routerLink="/perfil" routerLinkActive="nav__enlace--activo" ariaCurrentWhenActive="page" class="nav__enlace">Perfil</a>
+        <a routerLink="/perfil" routerLinkActive="nav__enlace--activo" ariaCurrentWhenActive="page" class="nav__enlace"><app-icon name="usuario" [size]="18" />Perfil</a>
       }
     </nav>
 
     <div class="cabecera__acciones">
       @if (isLoggedIn) {
-        <a routerLink="/eventos/nuevo" class="btn btn--primario btn--pequeno solo-escritorio">+ Publicar evento</a>
+        <a routerLink="/eventos/nuevo" class="btn btn--primario btn--pequeno solo-escritorio"><app-icon name="anadir" [size]="18" />Publicar evento</a>
         <a routerLink="/perfil" class="avatar" [attr.aria-label]="'Mi perfil (' + (usuario()?.nombre ?? '') + ')'">{{ iniciales() }}</a>
-        <button type="button" (click)="logout()" class="btn btn--fantasma btn--pequeno solo-escritorio">Salir</button>
+        <button type="button" (click)="logout()" class="btn btn--fantasma btn--pequeno solo-escritorio"><app-icon name="salir" [size]="18" />Salir</button>
       } @else {
         <a routerLink="/login" class="btn btn--fantasma btn--pequeno solo-escritorio">Iniciar sesión</a>
         <a routerLink="/registro" class="btn btn--primario btn--pequeno solo-escritorio">Regístrate</a>
@@ -27,13 +26,7 @@
       <button type="button" class="boton-menu" (click)="menuAbierto.set(!menuAbierto())"
         [attr.aria-expanded]="menuAbierto()" aria-controls="menu-movil"
         [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          @if (menuAbierto()) {
-            <path d="M6 6l12 12M18 6L6 18" />
-          } @else {
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          }
-        </svg>
+        <app-icon [name]="menuAbierto() ? 'cerrar' : 'menu'" [size]="24" />
       </button>
     </div>
   </div>
@@ -41,13 +34,13 @@
   <!-- Menú desplegable (móvil) -->
   @if (menuAbierto()) {
     <nav id="menu-movil" class="menu-movil" aria-label="Menú">
-      <a routerLink="/eventos" routerLinkActive="menu-movil__enlace--activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="menu-movil__enlace">Tablón</a>
+      <a routerLink="/eventos" routerLinkActive="menu-movil__enlace--activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="menu-movil__enlace"><app-icon name="tablon" [size]="20" />Tablón</a>
       @if (isLoggedIn) {
-        <a routerLink="/eventos/nuevo" routerLinkActive="menu-movil__enlace--activo" ariaCurrentWhenActive="page" class="menu-movil__enlace">Publicar evento</a>
-        <a routerLink="/perfil" routerLinkActive="menu-movil__enlace--activo" ariaCurrentWhenActive="page" class="menu-movil__enlace">Perfil</a>
-        <button type="button" class="menu-movil__enlace menu-movil__salir" (click)="logout()">Salir</button>
+        <a routerLink="/eventos/nuevo" routerLinkActive="menu-movil__enlace--activo" ariaCurrentWhenActive="page" class="menu-movil__enlace"><app-icon name="anadir" [size]="20" />Publicar evento</a>
+        <a routerLink="/perfil" routerLinkActive="menu-movil__enlace--activo" ariaCurrentWhenActive="page" class="menu-movil__enlace"><app-icon name="usuario" [size]="20" />Perfil</a>
+        <button type="button" class="menu-movil__enlace menu-movil__salir" (click)="logout()"><app-icon name="salir" [size]="20" />Salir</button>
       } @else {
-        <a routerLink="/login" class="menu-movil__enlace">Iniciar sesión</a>
+        <a routerLink="/login" class="menu-movil__enlace"><app-icon name="entrar" [size]="20" />Iniciar sesión</a>
         <a routerLink="/registro" class="btn btn--primario">Regístrate</a>
       }
     </nav>

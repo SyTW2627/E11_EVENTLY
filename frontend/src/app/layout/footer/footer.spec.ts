@@ -27,7 +27,14 @@ describe('FooterComponent', () => {
   });
 
   it('enlaza al tablón y a publicar evento', () => {
-    const enlaces = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    const enlaces = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
     expect(enlaces).toEqual(['/eventos', '/eventos/nuevo']);
+  });
+
+  it('muestra el logotipo enlazado al tablón con nombre accesible', () => {
+    const logo = (fixture.nativeElement as HTMLElement).querySelector('a.pie__logo');
+    expect(logo?.getAttribute('href')).toBe('/eventos');
+    expect(logo?.getAttribute('aria-label')).toContain('Evently');
+    expect(logo?.querySelector('app-logo')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

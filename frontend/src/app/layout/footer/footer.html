@@ -1,9 +1,12 @@
 <footer class="pie">
   <div class="pie__contenido">
-    <p class="pie__marca"><strong>Evently</strong> · Eventos deportivos amateur</p>
+    <div class="pie__marca">
+      <a routerLink="/eventos" class="pie__logo" aria-label="Evently, ir al tablón de eventos"><app-logo [tamano]="28" /></a>
+      <p class="pie__lema">Encuentra tu próximo partido y organiza los tuyos.</p>
+    </div>
     <nav aria-label="Pie de página" class="pie__enlaces">
-      <a routerLink="/eventos">Tablón</a>
-      <a routerLink="/eventos/nuevo">Publicar evento</a>
+      <a routerLink="/eventos"><app-icon name="tablon" [size]="16" />Tablón</a>
+      <a routerLink="/eventos/nuevo"><app-icon name="anadir" [size]="16" />Publicar evento</a>
     </nav>
     <p class="pie__legal">© {{ anio }} Evently · Grupo E11 · Sistemas y Tecnologías Web (ULL)</p>
   </div>

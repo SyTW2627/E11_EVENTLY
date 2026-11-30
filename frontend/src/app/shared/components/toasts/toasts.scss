@@ -27,23 +27,12 @@
   animation: entrar 180ms ease-out;
 }
 
-.toast__icono {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 13px;
-  font-weight: 800;
-  color: #fff;
-  background: var(--color-marca);
-}
-
-.toast--error .toast__icono { background: var(--color-completo-barra); }
-.toast--info .toast__icono { background: var(--color-texto-secundario); }
+.toast__icono { color: var(--color-libre-barra); }
+.toast--error .toast__icono { color: var(--color-completo-barra); }
+.toast--info .toast__icono { color: var(--color-info-texto); }
 .toast--error { border-left: 4px solid var(--color-completo-barra); }
 .toast--exito { border-left: 4px solid var(--color-libre-barra); }
+.toast--info { border-left: 4px solid var(--color-info-texto); }
 
 .toast__texto {
   flex: 1;
@@ -56,12 +45,17 @@
   flex: none;
   border: 0;
   background: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -5px -8px -5px 0;
   color: var(--color-texto-atenuado);
-  font-size: 20px;
-  line-height: 1;
   cursor: pointer;
-  border-radius: 6px;
-  padding: 0 4px;
+  border-radius: 8px;
+  transition: background-color var(--transicion-rapida), color var(--transicion-rapida);
+
+  &:hover { background: var(--color-neutro-fondo); color: var(--color-texto); }
 }
 
 @keyframes entrar {

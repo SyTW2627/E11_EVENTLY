@@ -18,7 +18,7 @@ class Anfitrion {
 describe('IconComponent', () => {
   const crear = async () => {
     const fixture = TestBed.createComponent(Anfitrion);
-    await fixture.whenStable();
+    fixture.detectChanges();
     return fixture;
   };
 
@@ -36,7 +36,7 @@ describe('IconComponent', () => {
     const fixture = await crear();
     fixture.componentInstance.etiqueta.set('Atención');
     fixture.componentInstance.nombre.set('aviso');
-    await fixture.whenStable();
+    fixture.detectChanges();
     const svg: SVGElement = fixture.nativeElement.querySelector('svg');
     expect(svg.getAttribute('role')).toBe('img');
     expect(svg.getAttribute('aria-label')).toBe('Atención');
@@ -46,7 +46,7 @@ describe('IconComponent', () => {
   it('afina el trazo en tamaños grandes', async () => {
     const fixture = await crear();
     fixture.componentInstance.tamano.set(48);
-    await fixture.whenStable();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('svg').getAttribute('stroke-width')).toBe('1.75');
   });
 
