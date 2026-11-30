@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { abrirSesion, crearUsuarioAutenticado } from './utils/datos';
 
 // Identidad visual: favicons, manifest y metadatos responden y no quedan emojis en la interfaz.
 
@@ -94,4 +95,44 @@ test('con el sistema en claro la web mantiene la paleta clara', async ({ page })
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/eventos');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(244, 246, 242)');
+});
+
+const fondoPagina = (page: import('@playwright/test').Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const OSCURO = 'rgb(15, 21, 18)';
+const CLARO = 'rgb(244, 246, 242)';
+
+test('desde el perfil se elige el modo oscuro y se mantiene al recargar y al navegar', async ({ page, request }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const usuario = await crearUsuarioAutenticado(request, 'Tema E2E');
+  await abrirSesion(page, usuario);
+  await page.goto('/perfil');
+
+  const apariencia = page.getByRole('group', { name: 'Apariencia' });
+  await expect(apariencia.getByRole('radio', { name: 'Automático' })).toBeChecked();
+  await apariencia.getByText('Oscuro', { exact: true }).click();
+  await expect(apariencia.getByRole('radio', { name: 'Oscuro' })).toBeChecked();
+  expect(await fondoPagina(page)).toBe(OSCURO);
+
+  await page.reload();
+  expect(await page.evaluate(() => document.documentElement.dataset['tema'])).toBe('oscuro');
+  expect(await fondoPagina(page)).toBe(OSCURO);
+  await page.goto('/eventos');
+  expect(await fondoPagina(page)).toBe(OSCURO);
+});
+
+test('«Claro» se impone aunque el sistema esté en oscuro y «Automático» vuelve a seguirlo', async ({ page, request }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const usuario = await crearUsuarioAutenticado(request, 'Tema E2E');
+  await abrirSesion(page, usuario);
+  await page.goto('/perfil');
+  expect(await fondoPagina(page)).toBe(OSCURO);
+
+  const apariencia = page.getByRole('group', { name: 'Apariencia' });
+  await apariencia.getByText('Claro', { exact: true }).click();
+  expect(await fondoPagina(page)).toBe(CLARO);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+
+  await apariencia.getByText('Automático', { exact: true }).click();
+  expect(await fondoPagina(page)).toBe(OSCURO);
+  expect(await page.evaluate(() => localStorage.getItem('evently_tema'))).toBeNull();
 });
