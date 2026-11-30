@@ -28,23 +28,6 @@
   text-decoration: none;
 }
 
-.marca__logo {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--color-marca);
-  color: var(--color-texto-sobre-marca);
-  font-weight: var(--peso-extranegrita);
-  font-size: 18px;
-}
-
-.marca__nombre {
-  font-size: 20px;
-  font-weight: var(--peso-extranegrita);
-  letter-spacing: -0.01em;
-}
 
 .nav {
   display: none;
@@ -67,9 +50,26 @@
   &:hover { background: var(--color-fondo-pagina); color: var(--color-texto); }
 }
 
+.nav__enlace {
+  position: relative;
+  gap: 6px;
+}
+
+/* Enlace activo: fondo suave y subrayado de marca */
 .nav__enlace--activo {
   background: var(--color-marca-suave-1);
   color: var(--color-marca);
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: var(--espacio-3);
+    right: var(--espacio-3);
+    bottom: -12px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--color-marca);
+  }
 }
 
 .cabecera__acciones {
@@ -115,15 +115,6 @@
 
   &:hover { background: var(--color-fondo-pagina); }
 
-  svg {
-    width: 24px;
-    height: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-
   @media (min-width: 768px) { display: none; }
 }
 
@@ -143,6 +134,7 @@
 .menu-movil__enlace {
   display: flex;
   align-items: center;
+  gap: var(--espacio-3);
   min-height: var(--altura-min-interactivo);
   padding: 0 var(--espacio-3);
   border: 0;
@@ -158,8 +150,10 @@
   &:hover { background: var(--color-fondo-pagina); }
 }
 
+.menu-movil__enlace app-icon { color: var(--color-texto-atenuado); }
 .menu-movil__enlace--activo { background: var(--color-marca-suave-1); color: var(--color-marca); }
-.menu-movil__salir { color: var(--color-completo-texto); }
+.menu-movil__enlace--activo app-icon { color: currentColor; }
+.menu-movil__salir, .menu-movil__salir app-icon { color: var(--color-completo-texto); }
 
 @keyframes desplegar {
   from { opacity: 0; transform: translateY(-4px); }

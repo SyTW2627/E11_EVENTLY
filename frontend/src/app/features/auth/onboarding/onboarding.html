@@ -1,4 +1,5 @@
 <section class="bienvenida" aria-labelledby="titulo-bienvenida">
+  <app-logo class="bienvenida__logo" [tamano]="56" [conTexto]="false" />
   <h1 id="titulo-bienvenida" class="bienvenida__titulo">
     ¡Bienvenido a <span class="texto-marca">Evently</span>!
   </h1>
@@ -8,17 +9,26 @@
 
   <ol class="pasos">
     <li class="tarjeta paso">
-      <span class="paso__numero" aria-hidden="true">1</span>
+      <div class="paso__cabecera" aria-hidden="true">
+        <span class="paso__icono"><app-icon name="usuario" [size]="24" /></span>
+        <span class="paso__numero">1</span>
+      </div>
       <h2 class="paso__titulo">Configura tu perfil</h2>
       <p class="paso__texto">Dinos a qué juegas y cuál es tu nivel para encontrar eventos que se ajusten a ti.</p>
     </li>
     <li class="tarjeta paso">
-      <span class="paso__numero" aria-hidden="true">2</span>
+      <div class="paso__cabecera" aria-hidden="true">
+        <span class="paso__icono"><app-icon name="buscar" [size]="24" /></span>
+        <span class="paso__numero">2</span>
+      </div>
       <h2 class="paso__titulo">Explora el tablón</h2>
       <p class="paso__texto">Busca partidos cerca de tu zona, revisa las plazas libres y apúntate en un clic.</p>
     </li>
     <li class="tarjeta paso">
-      <span class="paso__numero" aria-hidden="true">3</span>
+      <div class="paso__cabecera" aria-hidden="true">
+        <span class="paso__icono"><app-icon name="personas" [size]="24" /></span>
+        <span class="paso__numero">3</span>
+      </div>
       <h2 class="paso__titulo">Coordina y juega</h2>
       <p class="paso__texto">
         Consulta en la ficha del evento quién más se ha apuntado, cuándo y dónde se juega. ¡Y a disfrutar!
@@ -27,7 +37,7 @@
   </ol>
 
   <div class="flex flex-wrap justify-center gap-3">
-    <button type="button" (click)="comenzar()" class="btn btn--primario btn--grande">Configurar mi perfil</button>
-    <a routerLink="/eventos" class="btn btn--secundario btn--grande">Ir directamente al tablón</a>
+    <button type="button" (click)="comenzar()" class="btn btn--primario btn--grande"><app-icon name="ajustes" [size]="20" />Configurar mi perfil</button>
+    <a routerLink="/eventos" class="btn btn--secundario btn--grande"><app-icon name="tablon" [size]="20" />Ir directamente al tablón</a>
   </div>
 </section>

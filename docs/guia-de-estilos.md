@@ -421,5 +421,111 @@ Componentes Angular compartidos: `<app-toasts>` (avisos, `ToastService`), `<app-
 - **Estados completos**: toda pantalla que carga datos muestra esqueleto mientras carga, estado vacío con una acción, error con «Reintentar» y aviso (toast) al terminar una acción.
 - **Formularios**: etiqueta asociada a cada campo, error en línea enlazado con `aria-describedby`, botón deshabilitado y con texto de progreso mientras se envía, y foco en el primer campo con error.
 - **Teclado**: enlace «Saltar al contenido», foco visible (`:focus-visible`), menú móvil con `aria-expanded` que se cierra con Escape, pestañas con flechas y diálogos que atrapan el foco.
-- **Movimiento**: transiciones de 160ms como máximo; se desactivan con `prefers-reduced-motion`.
+- **Movimiento**: transiciones de 150 a 200 ms (`--transicion-rapida`, `--transicion-media`): elevación de tarjetas al pasar el ratón, desplazamiento de las flechas en los enlaces, entrada de avisos y diálogos. Todas se desactivan con `prefers-reduced-motion`.
 - **Responsive**: diseño desde 360px; sin desplazamiento horizontal; en móvil la navegación va en un menú desplegable y los filtros avanzados se pliegan.
+
+## 6. Identidad visual: logotipo, iconos y colores por deporte (diciembre 2026)
+
+### 6.1 Logotipo
+
+![Logotipo de Evently sobre fondo claro](img/marca-claro.png)
+![Logotipo de Evently sobre fondo oscuro](img/marca-oscuro.png)
+
+El símbolo es una **«E» trazada con líneas redondeadas cuyo brazo central se separa y se convierte en un balón**: una letra en movimiento, que suelta la pelota para empezar a jugar. Va sobre un cuadro redondeado verde de marca (`--color-marca`, `#0B5D3B`). El texto «Evently» es Manrope ExtraBold (800), la tipografía de la app, convertida a trazados en los SVG para que no dependa de la fuente instalada.
+
+| Fichero | Uso |
+| --- | --- |
+| `frontend/public/brand/logo.svg` | Símbolo + texto. Se adapta al modo oscuro (`prefers-color-scheme`): el cuadro pasa a `#3DAE74`, el glifo a `#0A2418` y el texto a `#F4F6F2`. |
+| `frontend/public/brand/logo-mark.svg` | Solo símbolo (avatares, favicon, espacios pequeños). Funciona desde 16px. |
+| `frontend/public/brand/logo-mono.svg` | Una sola tinta (`#14201A`) con el glifo recortado del cuadro: impresión, sellos o fondos de color. |
+
+Dentro de la app se usa el componente `<app-logo [tamano]="34" [conTexto]="true">`, que dibuja el mismo símbolo en línea con los tokens de color. Es decorativo (`aria-hidden`): el enlace o encabezado que lo contiene da el nombre accesible («Evently, ir al tablón de eventos»). Aparece en la cabecera, el pie, el inicio de sesión, el registro, la bienvenida y la página 404.
+
+Contraste: glifo blanco sobre el verde 7.95:1; en modo oscuro, glifo sobre cuadro 5.87:1 y cuadro sobre fondo `#1E1E1E` 5.96:1.
+
+**Usos que hay que evitar**: deformar el símbolo, cambiar su color fuera de estas variantes, separar el balón del resto de la «E» o colocar el logotipo en color sobre fondos verdes.
+
+### 6.2 Favicon y metadatos
+
+| Fichero | Detalle |
+| --- | --- |
+| `favicon.svg` | Principal. Incluye un `@media (prefers-color-scheme: dark)` interno que aclara el símbolo en pestañas oscuras. |
+| `favicon.ico` | 16, 32 y 48 px (entradas PNG). |
+| `favicon-16x16.png`, `favicon-32x32.png` | Navegadores sin soporte de SVG. |
+| `apple-touch-icon.png` | 180×180, a sangre (iOS redondea las esquinas). |
+| `icon-192.png`, `icon-512.png` | Manifest; el 512 también es `maskable` (glifo dentro del área segura). |
+| `og-image.png` | 1200×630 para Open Graph y Twitter. |
+| `site.webmanifest` | `short_name` «Evently», `theme_color` `#0B5D3B`, `background_color` `#F4F6F2`. |
+
+Todos se generan con `node scripts/generar-marca.mjs` a partir de los SVG (usa Playwright, que ya es dependencia de desarrollo). `index.html` enlaza los iconos, el manifest, `theme-color` y las etiquetas Open Graph; el E2E `e2e/marca.spec.ts` comprueba que todos responden 200.
+
+### 6.3 Set de iconos
+
+![Set de iconos de Evently](img/iconos.png)
+
+Set propio, dibujado para Evently (sin librerías, CDN ni packs de terceros). Reglas de dibujo:
+
+- Rejilla de **24×24**; trazo de **2px** (1.75 a partir de 32px, lo aplica el componente); `stroke-linecap` y `stroke-linejoin` **redondeados**; **sin relleno**.
+- Color: `stroke="currentColor"`, así que el icono **hereda el color del texto** que lo rodea.
+- Formas simples y reconocibles a 16px; los círculos se escriben como arcos para que todo el set sea una lista de trazados.
+
+Implementación: el registro tipado `frontend/src/app/shared/icons/iconos.ts` (objeto `ICONOS`, tipo `NombreIcono`) y el componente `<app-icon>`:
+
+```html
+<!-- Decorativo (por defecto: aria-hidden="true") -->
+<button class="btn btn--primario"><app-icon name="anadir" [size]="20" />Publicar evento</button>
+
+<!-- Único contenido del botón: el nombre accesible va en el botón -->
+<button class="btn-icono" aria-label="Cerrar aviso"><app-icon name="cerrar" /></button>
+
+<!-- Icono que transmite información por sí solo: role="img" + aria-label -->
+<app-icon name="aviso" label="Atención" />
+```
+
+| Grupo | Icono | Uso en la app |
+| --- | --- | --- |
+| Deportes | `futbol`, `futbol-sala`, `padel`, `voley-playa`, `baloncesto` | Tarjeta, ficha, perfil (filas y deportes favoritos) y formulario de publicar |
+| Deportes | `tenis`, `running`, `ciclismo`, `natacion` | Reservados para nuevas disciplinas |
+| Deportes | `deporte` (trofeo) | Disciplina desconocida o formulario sin deporte elegido |
+| Datos | `calendario`, `reloj`, `ubicacion`, `nivel`, `personas` | Fecha, estado finalizado, lugar, nivel y aforo |
+| Datos | `organizador` (bandera) | Insignia «Organizas» y línea «Organiza …» |
+| Datos | `plaza-libre`, `completo` | Insignias «Abierto» y «Completo», botón «Apuntarme» y plazas libres |
+| Datos | `tablon`, `usuario` | Navegación (Tablón, Perfil) |
+| Acciones | `buscar`, `filtro`, `chevron-abajo`, `chevron-arriba` | Buscador y botón de filtros del tablón |
+| Acciones | `anadir`, `editar`, `cancelar`, `ajustes`, `eliminar`, `compartir` | Publicar, editar, cancelar evento, gestionar y (reservados) eliminar y compartir |
+| Acciones | `entrar`, `salir`, `menu`, `cerrar` | Sesión, menú móvil y cierre de avisos |
+| Acciones | `flecha-izquierda`, `flecha-derecha` | «Volver» y «Ver detalles» |
+| Estados | `check`, `exito`, `error`, `aviso`, `info` | Guardar, toasts, avisos en línea y diálogos de confirmación |
+
+La lámina se regenera desde el propio registro con `node scripts/catalogo-iconos.mjs` (falla si se añade un icono sin incluirlo en un grupo).
+
+### 6.4 Color de cada deporte
+
+Cada deporte tiene siempre **el mismo icono y el mismo color de acento** (`frontend/src/app/shared/icons/deportes.ts`: `iconoDeporte()` y `claseDeporte()`). La clase `deporte--<disciplina>` fija `--deporte-acento` y `--deporte-fondo`, que usan la franja superior de la tarjeta y la ficha, el cuadro `.icono-deporte`, la etiqueta `.eyebrow` y la fecha de las filas del perfil.
+
+| Deporte | Acento | Fondo | Contraste |
+| --- | --- | --- | --- |
+| Fútbol | `--color-marca` `#0B5D3B` | `#E7EFE9` | 6.78:1 |
+| Fútbol sala | `--color-info-texto` `#1D4E89` | `#E3EEFB` | 7.15:1 |
+| Pádel | `#5B3A96` | `#EFEAF8` | 7.15:1 |
+| Vóley playa | `#0C5F6E` | `#DEF0F2` | 6.20:1 |
+| Baloncesto | `--color-aviso-texto` `#8A3C04` | `#FDF0DC` | 6.84:1 |
+| Otro | `--color-neutro-texto` `#3F4B44` | `#ECEFF0` | 7.90:1 |
+
+Fútbol, fútbol sala y baloncesto reutilizan tokens que ya existían; pádel y vóley playa añaden dos tonos nuevos (violeta y azul petróleo), oscuros como el resto de la paleta, para que ningún deporte se confunda con los colores de estado (verde libre, rojo completo).
+
+### 6.5 Ilustraciones
+
+`<app-ilustracion nombre="…">` dibuja ilustraciones sencillas con el mismo trazo redondeado y los tokens de color, siempre decorativas (`aria-hidden`):
+
+| Nombre | Dónde |
+| --- | --- |
+| `sin-eventos` (campo vacío con balón) | Tablón sin eventos; perfil sin eventos organizados |
+| `sin-resultados` (lupa sobre lista vacía) | Tablón con filtros sin resultados |
+| `sin-inscripciones` (calendario con hueco) | Perfil sin inscripciones |
+| `error` (cono de entrenamiento) | Errores de carga en tablón, ficha, formulario y perfil |
+| `no-encontrada` (chincheta y camino perdido) | Página 404 y evento inexistente |
+
+### 6.6 Modo oscuro
+
+**No se ha activado en la interfaz.** Los tokens lo permitirían, pero varias superficies usan todavía blancos fijos (fondo translúcido de la cabecera, pies de tarjeta, esqueletos de carga) y habría que revisar el contraste de todas las pantallas otra vez. El logotipo y el favicon ya tienen su variante oscura, así que activarlo después solo requiere redefinir los tokens bajo `prefers-color-scheme: dark` y sustituir esos valores fijos.

@@ -1,13 +1,18 @@
 import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { IconComponent } from '../icon/icon';
 
 // Diálogo modal de confirmación basado en <dialog> nativo: atrapa el foco, se cierra con Escape
 // y devuelve el foco al elemento que lo abrió.
 @Component({
   selector: 'app-confirm-dialog',
+  imports: [IconComponent],
   template: `
     <dialog #dialogo class="dialogo" [attr.aria-labelledby]="idTitulo" [attr.aria-describedby]="idTexto"
       (cancel)="$event.preventDefault(); cancelar.emit()" (click)="alPulsarFondo($event)">
       <div class="dialogo__contenido">
+        <span class="dialogo__icono" [class.dialogo__icono--peligro]="peligroso()" aria-hidden="true">
+          <app-icon [name]="peligroso() ? 'aviso' : 'info'" [size]="24" />
+        </span>
         <h2 [id]="idTitulo" class="dialogo__titulo">{{ titulo() }}</h2>
         <p [id]="idTexto" class="dialogo__texto">{{ texto() }}</p>
         <div class="dialogo__acciones">

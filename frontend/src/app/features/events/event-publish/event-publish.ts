@@ -16,6 +16,9 @@ import {
   mensajeDeError,
 } from '../../../core/models';
 import { esOrganizador } from '../../../core/utils/evento.utils';
+import { IconComponent } from '../../../shared/components/icon/icon';
+import { IlustracionComponent } from '../../../shared/components/ilustracion/ilustracion';
+import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
 
 const dosDigitos = (n: number) => String(n).padStart(2, '0');
 const fechaLocal = (d: Date) => `${d.getFullYear()}-${dosDigitos(d.getMonth() + 1)}-${dosDigitos(d.getDate())}`;
@@ -28,12 +31,31 @@ export function combinarFechaHora(fecha: string, hora: string): Date | null {
   return Number.isNaN(resultado.getTime()) ? null : resultado;
 }
 
+// Un evento puede terminar pasada la medianoche (p. ej. 22:30 → 00:30). Si la hora de fin es
+// anterior a la de inicio y la duración resultante no supera este máximo, termina al día siguiente.
+export const DURACION_MAX_NOCTURNA_MS = 6 * 60 * 60 * 1000;
+
+export function calcularFin(fecha: string, horaInicio: string, horaFin: string): Date | null {
+  const inicio = combinarFechaHora(fecha, horaInicio);
+  const fin = combinarFechaHora(fecha, horaFin);
+  if (!inicio || !fin || fin.getTime() > inicio.getTime()) return fin;
+  const finDiaSiguiente = new Date(fin);
+  finDiaSiguiente.setDate(finDiaSiguiente.getDate() + 1);
+  return finDiaSiguiente.getTime() - inicio.getTime() <= DURACION_MAX_NOCTURNA_MS ? finDiaSiguiente : fin;
+}
+
+export function terminaAlDiaSiguiente(fecha: string, horaInicio: string, horaFin: string): boolean {
+  const inicio = combinarFechaHora(fecha, horaInicio);
+  const fin = calcularFin(fecha, horaInicio, horaFin);
+  return !!inicio && !!fin && fin.getTime() > inicio.getTime() && fin.getDate() !== inicio.getDate();
+}
+
 // Validaciones que dependen de varios campos: fechas coherentes y aforo.
 export function validarEvento(form: AbstractControl): ValidationErrors | null {
   const { fecha, horaInicio, horaFin, aforoMin, aforoMax } = form.value;
   const errores: ValidationErrors = {};
   const inicio = combinarFechaHora(fecha, horaInicio);
-  const fin = combinarFechaHora(fecha, horaFin);
+  const fin = calcularFin(fecha, horaInicio, horaFin);
 
   if (inicio && inicio.getTime() <= Date.now() && !form.get('fecha')?.pristine) errores['fechaPasada'] = true;
   if (inicio && fin && fin.getTime() <= inicio.getTime()) errores['finAntesDeInicio'] = true;
@@ -46,7 +68,7 @@ export function validarEvento(form: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-event-publish',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, IlustracionComponent],
   templateUrl: './event-publish.html',
   styleUrls: ['./event-publish.scss']
 })
@@ -71,6 +93,21 @@ export class EventPublishComponent {
   readonly errorCarga = signal('');
   readonly errorEnvio = signal('');
   readonly inscritosActuales = signal(1);
+
+  // Icono y color del deporte elegido (genérico mientras no se elija ninguno)
+  iconoDeporteSeleccionado() {
+    return iconoDeporte(this.publishForm.controls.disciplina.value);
+  }
+
+  claseDeporteSeleccionado() {
+    return claseDeporte(this.publishForm.controls.disciplina.value);
+  }
+
+  // Aviso bajo la hora de fin cuando el evento acaba pasada la medianoche
+  finAlDiaSiguiente(): boolean {
+    const { fecha, horaInicio, horaFin } = this.publishForm.getRawValue();
+    return terminaAlDiaSiguiente(fecha, horaInicio, horaFin);
+  }
 
   publishForm = this.fb.nonNullable.group(
     {
@@ -175,7 +212,7 @@ export class EventPublishComponent {
       nivel: v.nivel,
       ubicacion: { instalacion: v.instalacion.trim(), zona: v.zona.trim() },
       fechaInicio: combinarFechaHora(v.fecha, v.horaInicio)!.toISOString(),
-      fechaFin: combinarFechaHora(v.fecha, v.horaFin)!.toISOString(),
+      fechaFin: calcularFin(v.fecha, v.horaInicio, v.horaFin)!.toISOString(),
       aforoMin: v.aforoMin,
       aforoMax: v.aforoMax,
     };

@@ -16,6 +16,19 @@
 
 .dialogo__contenido { padding: var(--espacio-6); }
 
+.dialogo__icono {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--espacio-4);
+  border-radius: 50%;
+  background: var(--color-info-fondo);
+  color: var(--color-info-texto);
+}
+
+.dialogo__icono--peligro { background: var(--color-completo-fondo); color: var(--color-completo-texto); }
+
 .dialogo__titulo {
   margin: 0 0 var(--espacio-2);
   font-size: var(--texto-titulo-seccion);

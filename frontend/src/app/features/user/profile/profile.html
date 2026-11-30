@@ -12,6 +12,7 @@
         <p class="sr-only" role="status">Cargando perfil…</p>
       } @else if (errorPerfil()) {
         <div class="estado-vacio estado-vacio--error" role="alert">
+          <app-ilustracion nombre="error" [ancho]="120" />
           <p class="estado-vacio__titulo">No hemos podido cargar tu perfil</p>
           <p class="estado-vacio__texto">{{ errorPerfil() }}</p>
           <button type="button" class="btn btn--secundario" (click)="cargarPerfil()">Reintentar</button>
@@ -26,7 +27,7 @@
         </div>
 
         @if (errorGuardado()) {
-          <div class="aviso aviso--peligro mb-4" role="alert">{{ errorGuardado() }}</div>
+          <div class="aviso aviso--peligro aviso--con-icono mb-4" role="alert"><app-icon name="error" [size]="20" />{{ errorGuardado() }}</div>
         }
 
         <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5" novalidate>
@@ -54,7 +55,7 @@
               @for (d of disciplinas; track d.valor) {
                 <label class="chip" [class.chip--activo]="tieneDisciplina(d.valor)">
                   <input type="checkbox" class="sr-only" [checked]="tieneDisciplina(d.valor)" (change)="alternarDisciplina(d.valor)">
-                  {{ d.nombre }}
+                  <app-icon [name]="iconoDeporte(d.valor)" [size]="18" />{{ d.nombre }}
                 </label>
               }
             </div>
@@ -82,7 +83,7 @@
     <section class="tarjeta perfil__eventos" aria-labelledby="titulo-mis-eventos">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 id="titulo-mis-eventos" class="seccion__titulo">Mis eventos</h2>
-        <a routerLink="/eventos/nuevo" class="btn btn--secundario btn--pequeno">+ Publicar</a>
+        <a routerLink="/eventos/nuevo" class="btn btn--secundario btn--pequeno"><app-icon name="anadir" [size]="16" />Publicar</a>
       </div>
 
       <div class="pestanas" role="tablist" aria-label="Tipo de evento" (keydown)="alPulsarTecla($event)">
@@ -105,6 +106,7 @@
           </div>
         } @else if (errorEventos()) {
           <div class="estado-vacio estado-vacio--error mt-4" role="alert">
+            <app-ilustracion nombre="error" [ancho]="110" />
             <p class="estado-vacio__texto">{{ errorEventos() }}</p>
             <button type="button" class="btn btn--secundario" (click)="cargarEventos()">Reintentar</button>
           </div>
@@ -112,7 +114,7 @@
           <ul class="lista-eventos">
             @for (ev of listaActual(); track ev._id) {
               <li>
-                <a [routerLink]="['/eventos', ev._id]" class="fila-evento">
+                <a [routerLink]="['/eventos', ev._id]" class="fila-evento {{ claseDeporteDe(ev) }}">
                   <span class="fila-evento__fecha" aria-hidden="true">
                     <span class="fila-evento__dia">{{ ev.fechaInicio | date: 'd' }}</span>
                     <span class="fila-evento__mes">{{ ev.fechaInicio | date: 'MMM' }}</span>
@@ -120,20 +122,22 @@
                   <span class="fila-evento__info">
                     <span class="fila-evento__titulo">{{ ev.titulo }}</span>
                     <span class="fila-evento__meta">
-                      {{ disciplinaDe(ev) }} · {{ ev.fechaInicio | date: "EEE d MMM, HH:mm" }} · {{ ev.ubicacion.zona }}
+                      <app-icon [name]="iconoDeporte(ev.disciplina)" [size]="14" />{{ disciplinaDe(ev) }} · {{ ev.fechaInicio | date: "EEE d MMM, HH:mm" }} · {{ ev.ubicacion.zona }}
                     </span>
                   </span>
-                  <span class="insignia insignia--{{ estadoDe(ev) }}">{{ textoEstado(ev) }}</span>
+                  <span class="insignia insignia--{{ estadoDe(ev) }}"><app-icon [name]="iconoEstadoDe(ev)" [size]="14" />{{ textoEstado(ev) }}</span>
                 </a>
               </li>
             } @empty {
               <li class="estado-vacio estado-vacio--compacto">
                 @if (pestana() === 'organizados') {
+                  <app-ilustracion nombre="sin-eventos" [ancho]="120" />
                   <p class="estado-vacio__titulo">Todavía no has organizado ningún evento</p>
-                  <a routerLink="/eventos/nuevo" class="btn btn--primario">Publicar mi primer evento</a>
+                  <a routerLink="/eventos/nuevo" class="btn btn--primario"><app-icon name="anadir" [size]="20" />Publicar mi primer evento</a>
                 } @else {
+                  <app-ilustracion nombre="sin-inscripciones" [ancho]="120" />
                   <p class="estado-vacio__titulo">No te has apuntado a ningún evento</p>
-                  <a routerLink="/eventos" class="btn btn--primario">Explorar el tablón</a>
+                  <a routerLink="/eventos" class="btn btn--primario"><app-icon name="buscar" [size]="20" />Explorar el tablón</a>
                 }
               </li>
             }

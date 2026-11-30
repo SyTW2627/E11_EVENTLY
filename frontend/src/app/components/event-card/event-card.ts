@@ -1,6 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../shared/components/icon/icon';
+import { claseDeporte, iconoDeporte } from '../../shared/icons/deportes';
+import { ICONO_ESTADO } from '../../shared/icons/estados';
 import { Evento } from '../../core/models';
 import {
   NOMBRE_ESTADO,
@@ -17,7 +20,7 @@ import {
 // siempre de los datos del evento y del usuario de la sesión, nunca de un estado local.
 @Component({
   selector: 'app-event-card',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, IconComponent],
   templateUrl: './event-card.html',
   styleUrls: ['./event-card.scss']
 })
@@ -39,4 +42,7 @@ export class EventCardComponent {
   readonly inscrito = computed(() => estaInscrito(this.evento(), this.usuarioId()));
   readonly disciplina = computed(() => nombreDisciplina(this.evento().disciplina));
   readonly nivel = computed(() => nombreNivel(this.evento().nivel));
+  readonly iconoDeporte = computed(() => iconoDeporte(this.evento().disciplina));
+  readonly claseDeporte = computed(() => claseDeporte(this.evento().disciplina));
+  readonly iconoEstado = computed(() => ICONO_ESTADO[this.estado()]);
 }

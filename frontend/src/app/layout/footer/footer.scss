@@ -21,13 +21,30 @@
   p { margin: 0; }
 }
 
-.pie__marca strong { color: var(--color-texto); }
+.pie__marca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.pie__logo {
+  display: inline-flex;
+  align-self: flex-start;
+  min-height: var(--altura-min-interactivo);
+  align-items: center;
+  border-radius: var(--radio-control);
+  text-decoration: none;
+}
 
 .pie__enlaces {
   display: flex;
   gap: var(--espacio-4);
 
   a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--altura-min-interactivo);
     color: var(--color-texto-secundario);
     font-weight: var(--peso-seminegrita);
     text-decoration: none;
@@ -36,4 +53,4 @@
   }
 }
 
-.pie__legal { flex-basis: 100%; font-size: 13px; color: var(--color-texto-atenuado); }
+.pie__legal { flex-basis: 100%; padding-top: var(--espacio-4); border-top: 1px solid var(--color-borde-tarjeta); font-size: 13px; color: var(--color-texto-atenuado); }

@@ -21,17 +21,6 @@
   }
 }
 
-.icono-marca {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: var(--espacio-4);
-  border-radius: var(--radio-control);
-  background: var(--color-marca-suave-1);
-  font-size: 24px;
-}
-
 .consejos {
   display: none;
   margin-top: var(--espacio-6);
@@ -49,6 +38,9 @@
 }
 
 .consejos__titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font-size: var(--texto-etiqueta);
   font-weight: var(--peso-negrita);

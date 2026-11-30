@@ -10,17 +10,53 @@
   @media (min-width: 768px) { padding: var(--espacio-8); }
 }
 
-.ficha__cabecera { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.ficha {
+  position: relative;
+  overflow: hidden;
+
+  /* Franja superior con el color del deporte */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    background: var(--deporte-acento, var(--color-marca));
+  }
+}
+
+.ficha__cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+
+  @media (min-width: 640px) { flex-direction: row; align-items: flex-start; gap: var(--espacio-5); }
+}
+
+.ficha__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
 
 .ficha__titulo {
   margin: 0;
-  font-size: clamp(26px, 4vw, var(--texto-titulo-pagina));
+  overflow-wrap: anywhere;
+  font-size: var(--texto-titulo-ficha);
   font-weight: var(--peso-extranegrita);
   line-height: 1.15;
   color: var(--color-texto);
 }
 
-.ficha__organizador { margin: 0; color: var(--color-texto-secundario); }
+.ficha__organizador {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--espacio-1);
+  color: var(--color-texto-secundario);
+
+  app-icon { color: var(--color-texto-atenuado); }
+}
 
 .ficha__datos {
   display: grid;
@@ -32,6 +68,27 @@
   background: var(--color-fondo-pagina);
 
   @media (min-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.dato {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--espacio-3);
+  align-items: start;
+
+  dt, dd { grid-column: 2; }
+}
+
+.dato__icono {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radio-control);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-tarjeta);
+  color: var(--deporte-acento, var(--color-marca));
 }
 
 .dato dt {
@@ -62,25 +119,16 @@
 
 .ficha__descripcion { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--color-texto-fuerte-secundario); }
 
-.ficha__plazas { margin: var(--espacio-2) 0 var(--espacio-4); font-weight: 600; color: var(--color-libre-texto); }
-
-.barra {
-  height: 10px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--color-pista-ocupacion);
+.ficha__plazas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--espacio-2) 0 var(--espacio-4);
+  font-weight: var(--peso-negrita);
+  color: var(--color-libre-texto);
 }
 
-.barra__relleno {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-libre-barra);
-  transition: width 240ms ease;
-
-  &--completo { background: var(--color-completo-barra); }
-}
-
-.texto-completo { color: var(--color-completo-texto); }
+.barra { height: 10px; }
 
 .participantes {
   display: grid;

@@ -250,6 +250,7 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
 .chip {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 40px;
   padding: 0 var(--espacio-4);
   border: 1px solid var(--color-borde-control);
@@ -366,6 +367,7 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
 .esqueleto--bloque { width: 100%; height: 140px; }
 .esqueleto--campo { width: 100%; height: 64px; }
 .esqueleto--fila { width: 100%; height: 66px; }
+.esqueleto--icono { flex: none; width: 44px; height: 44px; border-radius: var(--radio-control); }
 .esqueleto--avatar { width: 64px; height: 64px; border-radius: 50%; }
 
 @keyframes esqueleto {
@@ -413,19 +415,7 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
   text-align: center;
 }
 
-.acceso__logo {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: var(--espacio-4);
-  border-radius: 14px;
-  background: var(--color-marca);
-  color: var(--color-texto-sobre-marca);
-  font-size: 26px;
-  font-weight: var(--peso-extranegrita);
-  box-shadow: 0 8px 20px rgb(11 93 59 / 0.25);
-}
+.acceso__logo { margin-bottom: var(--espacio-4); }
 
 .acceso__titulo {
   margin: 0;
@@ -445,3 +435,128 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
   color: var(--color-texto-secundario);
   font-size: var(--texto-secundario);
 }
+
+/* ---------- Identidad de cada deporte ---------- */
+/* La clase deporte--<disciplina> fija el acento; los hijos usan --deporte-acento y --deporte-fondo. */
+.deporte--futbol { --deporte-acento: var(--color-deporte-futbol); --deporte-fondo: var(--color-deporte-futbol-fondo); }
+.deporte--futbol-sala { --deporte-acento: var(--color-deporte-futbol-sala); --deporte-fondo: var(--color-deporte-futbol-sala-fondo); }
+.deporte--padel { --deporte-acento: var(--color-deporte-padel); --deporte-fondo: var(--color-deporte-padel-fondo); }
+.deporte--voley-playa { --deporte-acento: var(--color-deporte-voley-playa); --deporte-fondo: var(--color-deporte-voley-playa-fondo); }
+.deporte--baloncesto { --deporte-acento: var(--color-deporte-baloncesto); --deporte-fondo: var(--color-deporte-baloncesto-fondo); }
+.deporte--generico { --deporte-acento: var(--color-deporte-generico); --deporte-fondo: var(--color-deporte-generico-fondo); }
+
+/* Cuadro con el icono del deporte */
+.icono-deporte {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radio-control);
+  background: var(--deporte-fondo, var(--color-marca-suave-1));
+  color: var(--deporte-acento, var(--color-marca));
+}
+
+.icono-deporte--grande { width: 64px; height: 64px; border-radius: var(--radio-tarjeta); }
+.icono-deporte--pequeno { width: 32px; height: 32px; border-radius: 9px; }
+
+/* Etiqueta pequeña en mayúsculas sobre un título (p. ej. el deporte) */
+.eyebrow {
+  margin: 0;
+  font-size: var(--texto-eyebrow);
+  font-weight: var(--peso-extranegrita);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--deporte-acento, var(--color-marca));
+}
+
+/* Lista de datos con icono (fecha, lugar, nivel...) */
+.datos-icono {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dato-icono {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  margin: 0;
+  min-width: 0;
+
+  app-icon { margin-top: 1px; color: var(--color-texto-atenuado); }
+}
+
+/* Botón cuadrado que solo contiene un icono (lleva siempre aria-label) */
+.btn-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--altura-min-interactivo);
+  height: var(--altura-min-interactivo);
+  border: 0;
+  border-radius: var(--radio-control);
+  background: transparent;
+  color: var(--color-texto-fuerte-secundario);
+  cursor: pointer;
+  transition: background-color var(--transicion-rapida), color var(--transicion-rapida);
+
+  &:hover { background: var(--color-neutro-fondo); color: var(--color-texto); }
+}
+
+/* Iconos dentro de botones, insignias y enlaces */
+.insignia app-icon { margin-left: -2px; }
+.enlace-volver app-icon { transition: transform var(--transicion-rapida); }
+.enlace-volver:hover app-icon { transform: translateX(-3px); }
+
+.estado-vacio app-ilustracion { margin-bottom: var(--espacio-2); }
+
+/* Campo con icono a la izquierda (búsqueda) */
+.campo-con-icono {
+  position: relative;
+
+  app-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--color-texto-atenuado);
+    pointer-events: none;
+  }
+
+  .campo__control { padding-left: 44px; }
+}
+
+/* Aviso en línea con icono delante */
+.aviso--con-icono {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+
+  app-icon { margin-top: -1px; }
+}
+
+/* ---------- Barra de ocupación (tarjeta y ficha) ---------- */
+.barra {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-pista-ocupacion);
+}
+
+.barra__relleno {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-libre-barra);
+  transition: width 240ms ease;
+
+  &--casi { background: var(--color-aviso-barra); }
+  &--completo { background: var(--color-completo-barra); }
+}
+
+.texto-libre { font-weight: var(--peso-negrita); color: var(--color-libre-texto); }
+.texto-aviso { font-weight: var(--peso-negrita); color: var(--color-aviso-texto); }
+.texto-completo { font-weight: var(--peso-negrita); color: var(--color-completo-texto); }

@@ -15,13 +15,17 @@ import {
   mensajeDeError,
 } from '../../../core/models';
 import { NOMBRE_ESTADO, estadoEvento, nombreDisciplina } from '../../../core/utils/evento.utils';
+import { IconComponent } from '../../../shared/components/icon/icon';
+import { IlustracionComponent } from '../../../shared/components/ilustracion/ilustracion';
+import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
+import { ICONO_ESTADO } from '../../../shared/icons/estados';
 
 type Pestana = 'organizados' | 'inscripciones';
 
 // Perfil del usuario de la sesión: datos editables y sus eventos (organizados e inscripciones).
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, IconComponent, IlustracionComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.scss'
 })
@@ -117,6 +121,18 @@ export class ProfileComponent implements OnInit {
 
   disciplinaDe(evento: Evento): string {
     return nombreDisciplina(evento.disciplina);
+  }
+
+  iconoEstadoDe(evento: Evento) {
+    return ICONO_ESTADO[estadoEvento(evento)];
+  }
+
+  claseDeporteDe(evento: Evento): string {
+    return claseDeporte(evento.disciplina);
+  }
+
+  iconoDeporte(disciplina: string) {
+    return iconoDeporte(disciplina);
   }
 
   tieneDisciplina(valor: Disciplina): boolean {
