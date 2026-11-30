@@ -1,5 +1,6 @@
 /* Tokens de diseño (SCRUM-31) y componentes visuales reutilizables */
 @use 'styles/tokens';
+@use 'styles/tema-oscuro';
 @use 'styles/componentes';
 
 /* Utilidades de Tailwind (los colores de marca apuntan a los tokens: ver tailwind.config.js) */
