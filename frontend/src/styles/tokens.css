@@ -104,3 +104,25 @@
   --ancho-pagina: 1200px;
   --ancho-pagina-estrecha: 860px;
 }
+
+/* ---------- Identidad visual (iconos, logo y deportes) ---------- */
+:root {
+  /* Acento de cada deporte: texto/icono sobre su fondo suave (todos ≥ 6:1, AA) */
+  --color-deporte-futbol: var(--color-marca);
+  --color-deporte-futbol-fondo: var(--color-marca-suave-1);
+  --color-deporte-futbol-sala: var(--color-info-texto);
+  --color-deporte-futbol-sala-fondo: var(--color-info-fondo);
+  --color-deporte-padel: #5b3a96;
+  --color-deporte-padel-fondo: #efeaf8;
+  --color-deporte-voley-playa: #0c5f6e;
+  --color-deporte-voley-playa-fondo: #def0f2;
+  --color-deporte-baloncesto: var(--color-aviso-texto);
+  --color-deporte-baloncesto-fondo: var(--color-aviso-fondo);
+  --color-deporte-generico: var(--color-neutro-texto);
+  --color-deporte-generico-fondo: var(--color-neutro-fondo);
+
+  /* Escala tipográfica intermedia y movimiento */
+  --texto-titulo-ficha: clamp(26px, 4vw, 34px);
+  --texto-eyebrow: 12px;
+  --transicion-media: 200ms ease;
+}
