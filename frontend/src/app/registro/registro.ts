@@ -4,6 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/services/auth';
 import { ToastService } from '../core/services/toast';
 import { esErrorApp, mensajeDeError } from '../core/models';
+import { IconComponent } from '../shared/components/icon/icon';
+import { LogoComponent } from '../shared/components/logo/logo';
 
 // Comprueba que las dos contraseñas coinciden
 export function passwordsIguales(form: AbstractControl): ValidationErrors | null {
@@ -15,7 +17,7 @@ export function passwordsIguales(form: AbstractControl): ValidationErrors | null
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, LogoComponent],
   templateUrl: './registro.html',
   styleUrl: './registro.scss'
 })

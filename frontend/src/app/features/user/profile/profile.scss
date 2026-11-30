@@ -61,7 +61,7 @@ fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
   border-radius: var(--radio-control);
   color: inherit;
   text-decoration: none;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition: border-color var(--transicion-rapida), background-color var(--transicion-rapida);
 
   &:hover { border-color: var(--color-borde-control); background: var(--color-fondo-pagina); }
 }
@@ -74,8 +74,8 @@ fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
   width: 52px;
   padding: var(--espacio-1) 0;
   border-radius: 10px;
-  background: var(--color-marca-suave-1);
-  color: var(--color-marca);
+  background: var(--deporte-fondo, var(--color-marca-suave-1));
+  color: var(--deporte-acento, var(--color-marca));
   line-height: 1.1;
 }
 
@@ -84,4 +84,9 @@ fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
 
 .fila-evento__info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .fila-evento__titulo { font-weight: var(--peso-negrita); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fila-evento__meta { font-size: var(--texto-secundario); color: var(--color-texto-secundario); }
+.fila-evento__meta {
+  font-size: var(--texto-secundario);
+  color: var(--color-texto-secundario);
+
+  app-icon { margin-right: 4px; vertical-align: -2px; color: var(--deporte-acento); }
+}
