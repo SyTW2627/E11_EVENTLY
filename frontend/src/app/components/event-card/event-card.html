@@ -24,20 +24,17 @@
   </div>
 
   <dl class="tarjeta-evento__datos">
-    <div class="dato-icono">
+    <div>
       <dt class="sr-only">Fecha</dt>
-      <app-icon name="calendario" [size]="16" />
-      <dd><time [attr.datetime]="evento().fechaInicio">{{ evento().fechaInicio | date: "EEE d MMM, HH:mm" }}</time></dd>
+      <dd><app-icon name="calendario" [size]="16" /><time [attr.datetime]="evento().fechaInicio">{{ evento().fechaInicio | date: "EEE d MMM, HH:mm" }}</time></dd>
     </div>
-    <div class="dato-icono">
+    <div>
       <dt class="sr-only">Lugar</dt>
-      <app-icon name="ubicacion" [size]="16" />
-      <dd>{{ evento().ubicacion.instalacion }} · {{ evento().ubicacion.zona }}</dd>
+      <dd><app-icon name="ubicacion" [size]="16" />{{ evento().ubicacion.instalacion }} · {{ evento().ubicacion.zona }}</dd>
     </div>
-    <div class="dato-icono">
+    <div>
       <dt class="sr-only">Nivel</dt>
-      <app-icon name="nivel" [size]="16" />
-      <dd>{{ nivel() }}</dd>
+      <dd><app-icon name="nivel" [size]="16" />{{ nivel() }}</dd>
     </div>
   </dl>
 

@@ -109,7 +109,15 @@
   font-size: var(--texto-secundario);
   color: var(--color-texto-secundario);
 
-  dd { margin: 0; min-width: 0; }
+  dd {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espacio-2);
+    margin: 0;
+    min-width: 0;
+  }
+
+  app-icon { margin-top: 2px; color: var(--color-texto-atenuado); }
 
   time { display: inline-block; }
   time::first-letter { text-transform: uppercase; }
