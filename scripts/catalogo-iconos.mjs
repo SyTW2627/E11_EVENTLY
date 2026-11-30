@@ -12,6 +12,7 @@ const GRUPOS = [
   ['Deportes', ['futbol', 'futbol-sala', 'padel', 'voley-playa', 'baloncesto', 'tenis', 'running', 'ciclismo', 'natacion', 'deporte']],
   ['Datos de un evento', ['calendario', 'reloj', 'ubicacion', 'personas', 'nivel', 'organizador', 'plaza-libre', 'completo', 'tablon']],
   ['Acciones', ['buscar', 'filtro', 'usuario', 'ajustes', 'editar', 'eliminar', 'cancelar', 'anadir', 'compartir', 'entrar', 'salir', 'menu', 'cerrar', 'flecha-izquierda', 'flecha-derecha', 'chevron-abajo', 'chevron-arriba']],
+  ['Apariencia', ['sol', 'luna', 'pantalla']],
   ['Estados y avisos', ['check', 'exito', 'error', 'aviso', 'info']],
 ];
 const ACENTO = {
