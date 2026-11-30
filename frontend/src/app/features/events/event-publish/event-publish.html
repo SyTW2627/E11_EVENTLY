@@ -118,7 +118,8 @@
             <div class="campo">
               <label for="horaFin" class="campo__etiqueta">Hora de fin</label>
               <input id="horaFin" type="time" formControlName="horaFin" class="campo__control"
-                [attr.aria-invalid]="(publishForm.controls.horaFin.touched && publishForm.controls.horaFin.invalid) || errorGrupo('finAntesDeInicio', 'horaFin')" aria-describedby="horaFin-error">
+                [attr.aria-invalid]="(publishForm.controls.horaFin.touched && publishForm.controls.horaFin.invalid) || errorGrupo('finAntesDeInicio', 'horaFin')" aria-describedby="horaFin-ayuda horaFin-error">
+              @if (finAlDiaSiguiente()) { <span id="horaFin-ayuda" class="campo__ayuda">Termina al día siguiente.</span> }
               <span id="horaFin-error" class="campo__error">
                 @if (error('horaFin', 'required')) { Indica la hora de fin. }
                 @else if (errorGrupo('finAntesDeInicio', 'horaFin')) { Debe ser posterior a la hora de inicio. }

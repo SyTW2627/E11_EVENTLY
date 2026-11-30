@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { EventPublishComponent, combinarFechaHora } from './event-publish';
+import { EventPublishComponent, calcularFin, combinarFechaHora, terminaAlDiaSiguiente } from './event-publish';
 import { EventosService } from '../../../core/services/eventos';
 import { AuthService } from '../../../core/services/auth';
 import { ToastService } from '../../../core/services/toast';
@@ -75,6 +75,18 @@ describe('EventPublishComponent', () => {
     component.publishForm.patchValue({ horaFin: '17:00', aforoMax: 5 });
     expect(component.publishForm.hasError('finAntesDeInicio')).toBe(true);
     expect(component.publishForm.hasError('aforoIncoherente')).toBe(true);
+  });
+
+  it('acepta eventos que terminan pasada la medianoche (hasta 6 horas)', async () => {
+    expect(calcularFin('2030-05-10', '22:30', '00:30')?.toISOString()).toBe(new Date('2030-05-11T00:30:00').toISOString());
+    expect(terminaAlDiaSiguiente('2030-05-10', '22:30', '00:30')).toBe(true);
+    expect(terminaAlDiaSiguiente('2030-05-10', '18:00', '19:30')).toBe(false);
+
+    await crear();
+    rellenar();
+    component.publishForm.patchValue({ horaInicio: '23:00', horaFin: '00:30' });
+    expect(component.publishForm.hasError('finAntesDeInicio')).toBe(false);
+    expect(component.finAlDiaSiguiente()).toBe(true);
   });
 
   it('no permite fechas pasadas', async () => {
