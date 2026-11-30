@@ -20,11 +20,14 @@ backend/              API REST con Node.js + Express
 frontend/             Aplicación Angular 21 (standalone, signals, Tailwind)
   src/app/core/       Modelos, servicios, interceptores, guards y utilidades
   src/app/features/   Pantallas (auth, eventos, perfil, 404)
-  src/app/shared/     Componentes reutilizables (avisos, diálogo)
+  src/app/shared/     Componentes reutilizables (iconos, logo, ilustraciones, avisos, diálogo)
+  public/brand/       Logotipo (logo.svg, logo-mark.svg, logo-mono.svg); favicons y manifest en public/
   src/environments/   URL de la API por entorno
 e2e/                  Tests End-to-End (Playwright)
-scripts/capturas.mjs  Capturas de pantalla con Playwright
-docs/                 Auditoría, contrato de la API, guía de estilos y capturas
+scripts/capturas.mjs          Capturas de pantalla con Playwright
+scripts/generar-marca.mjs     Favicons, iconos del manifest e imagen Open Graph a partir del logo
+scripts/catalogo-iconos.mjs   Láminas del set de iconos y del logo para la guía de estilos
+docs/                 Auditoría, contrato de la API, guía de estilos (con identidad visual) y capturas
 docker/mongo-init/    Script de inicialización de MongoDB
 docker-compose.yml    MongoDB local
 .env.example          Plantilla de variables de entorno
