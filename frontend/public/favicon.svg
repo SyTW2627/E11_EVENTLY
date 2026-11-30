@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<!-- Favicon de Evently (símbolo del logotipo). Se aclara en modo oscuro. -->
+<style>@media (prefers-color-scheme: dark){.tile{fill:#3dae74}.glifo{stroke:#0a2418}.glifo-relleno{fill:#0a2418}.texto{fill:#f4f6f2}}</style>
+<rect class="tile" width="48" height="48" rx="12" fill="#0b5d3b"/><g class="glifo" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14v20M15 14h18M15 24h7M15 34h18"/></g><circle class="glifo-relleno" cx="32" cy="24" r="4" fill="#ffffff"/>
+</svg>
