@@ -3,23 +3,53 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
   background: var(--color-superficie);
   border: 1px solid var(--color-borde-tarjeta);
   border-radius: var(--radio-tarjeta);
-  box-shadow: var(--sombra-1, 0 1px 2px rgb(20 32 26 / 0.06));
-  transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease;
+  box-shadow: var(--sombra-1);
+  transition: box-shadow var(--transicion-media), transform var(--transicion-media), border-color var(--transicion-media);
+
+  /* Franja superior con el color del deporte */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--deporte-acento, var(--color-marca));
+  }
 
   &:hover {
-    box-shadow: var(--sombra-2, 0 8px 24px rgb(20 32 26 / 0.1));
+    box-shadow: var(--sombra-2);
     border-color: var(--color-borde-control);
+    transform: translateY(-2px);
   }
+
+  /* Toda la tarjeta responde al foco del enlace del título */
+  &:focus-within { border-color: var(--color-marca); }
+}
+
+/* Eventos terminados o cancelados: se atenúan sin perder contraste del texto */
+.tarjeta-evento--inactiva {
+  background: #fbfcfa;
+
+  .icono-deporte { filter: grayscale(1); }
+  &::before { background: var(--color-borde-control); }
 }
 
 .tarjeta-evento__cabecera {
   display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5) var(--espacio-5) 0;
+}
+
+.tarjeta-evento__encabezado {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
-  gap: var(--espacio-2);
-  padding: var(--espacio-5) var(--espacio-5) var(--espacio-3);
+  gap: 2px;
 }
 
 .tarjeta-evento__titulo {
@@ -28,9 +58,9 @@
   font-weight: var(--peso-extranegrita);
   line-height: 1.25;
   color: var(--color-texto);
+  overflow-wrap: anywhere;
 }
 
-/* Toda la tarjeta es clicable a través del enlace del título */
 .enlace-tarjeta {
   color: inherit;
   text-decoration: none;
@@ -38,72 +68,109 @@
   &:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
+/* Fecha destacada (día y mes) */
+.fecha-destacada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  min-width: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-borde-tarjeta);
+  border-radius: var(--radio-control);
+  background: var(--color-fondo-pagina);
+  line-height: 1;
+}
+
+.fecha-destacada__dia { font-size: 20px; font-weight: var(--peso-extranegrita); color: var(--color-texto); }
+
+.fecha-destacada__mes {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: var(--peso-negrita);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.tarjeta-evento__insignias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-5) 0;
+}
+
 .tarjeta-evento__datos {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-2);
   margin: 0;
-  padding: 0 var(--espacio-5);
+  padding: var(--espacio-4) var(--espacio-5) 0;
   font-size: var(--texto-secundario);
   color: var(--color-texto-secundario);
 
-  dd {
-    display: flex;
-    align-items: center;
-    gap: var(--espacio-2);
-    margin: 0;
-  }
+  dd { margin: 0; min-width: 0; }
 
-  svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: var(--color-texto-atenuado);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
+  time { display: inline-block; }
   time::first-letter { text-transform: uppercase; }
 }
 
 .tarjeta-evento__ocupacion {
   margin-top: auto;
-  padding: var(--espacio-4) var(--espacio-5) var(--espacio-3);
+  padding: var(--espacio-5) var(--espacio-5) var(--espacio-4);
   color: var(--color-texto-fuerte-secundario);
 }
 
-.barra {
-  height: 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--color-pista-ocupacion);
+.ocupacion__resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-1) var(--espacio-3);
+  margin-bottom: var(--espacio-2);
+  font-size: 13px;
 }
 
-.barra__relleno {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-libre-barra);
-  transition: width 240ms ease;
+.ocupacion__apuntados {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--peso-seminegrita);
 
-  &--casi { background: var(--color-aviso-barra, #b45309); }
-  &--completo { background: var(--color-completo-barra); }
+  app-icon { color: var(--color-texto-atenuado); }
 }
-
-.texto-libre { font-weight: 600; color: var(--color-libre-texto); }
-.texto-aviso { font-weight: 700; color: var(--color-aviso-texto, #92400e); }
-.texto-completo { font-weight: 700; color: var(--color-completo-texto); }
 
 .tarjeta-evento__pie {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
-  padding: var(--espacio-3) var(--espacio-5) var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-5);
   border-top: 1px solid var(--color-borde-tarjeta);
+  background: #fbfcfa;
+}
+
+.enlace-detalles {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: var(--texto-secundario);
+  font-weight: var(--peso-negrita);
+  color: var(--color-marca);
+  text-decoration: none;
+
+  app-icon { transition: transform var(--transicion-rapida); }
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    app-icon { transform: translateX(3px); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tarjeta-evento, .barra__relleno { transition: none; }
+  .tarjeta-evento, .enlace-detalles app-icon { transition: none; }
+  .tarjeta-evento:hover { transform: none; }
 }
