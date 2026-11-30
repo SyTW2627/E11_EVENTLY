@@ -1,129 +1,129 @@
-<div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-7xl mx-auto">
-    
-    <!-- Cabecera del Tablón -->
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold text-gray-900">Tablón de Eventos</h1>
-      <p class="mt-2 text-sm text-gray-600">Encuentra y únete a los próximos partidos en tu zona.</p>
+<div class="pagina">
+  <header class="pagina__cabecera">
+    <div>
+      <h1 class="pagina__titulo">Tablón de Eventos</h1>
+      <p class="pagina__subtitulo">Encuentra y únete a los próximos partidos en tu zona.</p>
     </div>
-
-    <!-- Panel de Filtros -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
-      <form (ngSubmit)="aplicarFiltros()" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-        
-        <!-- Filtro: Zona -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Zona</label>
-          <input 
-            type="text" 
-            name="zona"
-            [(ngModel)]="filtros.zona"
-            placeholder="Ej. La Laguna, Santa Cruz..." 
-            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-green-600 focus:ring-green-600"
-          >
-        </div>
-
-        <!-- Filtro: Disciplina -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Deporte</label>
-          <select 
-            name="disciplina"
-            [(ngModel)]="filtros.disciplina"
-            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-green-600 focus:ring-green-600 bg-white">
-            <option value="">Todos los deportes</option>
-            <option value="futbol">Fútbol</option>
-            <option value="futbol-sala">Fútbol Sala</option>
-            <option value="padel">Pádel</option>
-            <option value="baloncesto">Baloncesto</option>
-            <option value="voley-playa">Vóley Playa</option>
-          </select>
-        </div>
-
-        <!-- Filtro: Fecha -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
-          <input 
-            type="date" 
-            name="fecha"
-            [(ngModel)]="filtros.fecha"
-            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-green-600 focus:ring-green-600 text-gray-600"
-          >
-        </div>
-
-        <!-- Botón de Acción Principal -->
-        <div>
-          <button 
-            type="submit" 
-            class="w-full bg-green-700 text-white py-2.5 px-4 rounded-lg hover:bg-green-800 transition-colors font-medium shadow-sm flex justify-center items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            Aplicar filtros
-          </button>
-        </div>
-
-      </form>
-    </div>
-
-    <!-- Mensaje de feedback de inscripción/baja -->
-    @if (feedbackMensaje(); as fb) {
-      <div 
-        class="mb-6 rounded-xl p-4 text-sm font-medium border flex justify-between items-center"
-        [class.bg-green-50]="fb.tipo === 'exito'"
-        [class.border-green-200]="fb.tipo === 'exito'"
-        [class.text-green-800]="fb.tipo === 'exito'"
-        [class.bg-red-50]="fb.tipo === 'error'"
-        [class.border-red-200]="fb.tipo === 'error'"
-        [class.text-red-800]="fb.tipo === 'error'">
-        <span>{{ fb.texto }}</span>
-        <button type="button" (click)="feedbackMensaje.set(null)" class="font-bold ml-4">✕</button>
-      </div>
+    @if (estaAutenticado()) {
+      <a routerLink="/eventos/nuevo" class="btn btn--primario">+ Publicar evento</a>
+    } @else {
+      <a routerLink="/registro" class="btn btn--primario">Crea tu cuenta para apuntarte</a>
     }
+  </header>
 
-    <!-- Estado 1: Cargando -->
-    @if (isLoading()) {
-      <div class="flex flex-col items-center justify-center py-16 text-gray-500">
-        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-green-700 mb-3"></div>
-        <p class="text-sm font-medium">Cargando eventos disponibles...</p>
+  <!-- Búsqueda y filtros -->
+  <section class="panel-filtros" aria-label="Búsqueda y filtros">
+    <form (ngSubmit)="aplicarFiltros()" class="panel-filtros__form" role="search">
+      <div class="campo panel-filtros__busqueda">
+        <label for="filtro-q" class="campo__etiqueta">Buscar</label>
+        <input id="filtro-q" type="search" name="q" [(ngModel)]="filtros.q" class="campo__control"
+          placeholder="Título o instalación" maxlength="80" autocomplete="off">
       </div>
-    } 
-    <!-- Estado 2: Error al conectar con la API -->
-    @else if (errorMensaje()) {
-      <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-6 text-center">
-        <p class="font-medium">{{ errorMensaje() }}</p>
-        <button 
-          type="button" 
-          (click)="cargarEventos()" 
-          class="mt-3 px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors">
-          Reintentar
+
+      <div class="campo">
+        <label for="filtro-disciplina" class="campo__etiqueta">Deporte</label>
+        <select id="filtro-disciplina" name="disciplina" [(ngModel)]="filtros.disciplina" class="campo__control">
+          <option value="">Todos los deportes</option>
+          @for (d of disciplinas; track d.valor) {
+            <option [value]="d.valor">{{ d.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="filtro-nivel" class="campo__etiqueta">Nivel</label>
+        <select id="filtro-nivel" name="nivel" [(ngModel)]="filtros.nivel" class="campo__control">
+          <option value="">Cualquier nivel</option>
+          @for (n of niveles; track n.valor) {
+            <option [value]="n.valor">{{ n.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="filtro-zona" class="campo__etiqueta">Zona</label>
+        <input id="filtro-zona" type="text" name="zona" [(ngModel)]="filtros.zona" class="campo__control"
+          placeholder="Ej. La Laguna, Santa Cruz..." maxlength="60">
+      </div>
+
+      <div class="campo">
+        <label for="filtro-fecha" class="campo__etiqueta">Fecha</label>
+        <input id="filtro-fecha" type="date" name="fecha" [(ngModel)]="filtros.fecha" class="campo__control">
+      </div>
+
+      <div class="panel-filtros__acciones">
+        <button type="submit" class="btn btn--primario">
+          <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          Aplicar filtros
         </button>
+        @if (hayFiltros()) {
+          <button type="button" class="btn btn--fantasma" (click)="limpiarFiltros()">Limpiar</button>
+        }
       </div>
-    } 
-    <!-- Estado 3: Grid dinámico y Estado Vacío -->
-    @else {
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    </form>
+  </section>
+
+  <!-- Resultados -->
+  <section aria-labelledby="titulo-resultados" [attr.aria-busy]="isLoading()">
+    <h2 id="titulo-resultados" class="sr-only">Resultados</h2>
+
+    @if (isLoading()) {
+      <div class="rejilla" aria-hidden="true">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="esqueleto-tarjeta">
+            <div class="esqueleto esqueleto--chip"></div>
+            <div class="esqueleto esqueleto--titulo"></div>
+            <div class="esqueleto esqueleto--linea"></div>
+            <div class="esqueleto esqueleto--linea esqueleto--corta"></div>
+            <div class="esqueleto esqueleto--barra"></div>
+          </div>
+        }
+      </div>
+      <p class="sr-only" role="status">Cargando eventos…</p>
+    } @else if (errorMensaje()) {
+      <div class="estado-vacio estado-vacio--error" role="alert">
+        <p class="estado-vacio__titulo">No hemos podido cargar los eventos</p>
+        <p class="estado-vacio__texto">{{ errorMensaje() }}</p>
+        <button type="button" class="btn btn--secundario" (click)="cargarEventos()">Reintentar</button>
+      </div>
+    } @else {
+      <p class="resultados__resumen" role="status">
+        @if (total() === 1) { 1 evento encontrado } @else { {{ total() }} eventos encontrados }
+      </p>
+
+      <div class="rejilla">
         @for (evento of eventos(); track evento._id) {
-          <app-event-card 
-            [titulo]="evento.titulo" 
-            [deporte]="evento.disciplina" 
-            [fecha]="(evento.fechaInicio | date:'dd/MM/yyyy, HH:mm') || ''" 
-            [lugar]="evento.ubicacion.instalacion + ' (' + evento.ubicacion.zona + ')'"
-            [nivel]="evento.nivel" 
-            [inscritos]="evento.inscritos.length" 
-            [aforoMaximo]="evento.aforoMax"
-            [estaInscrito]="!!eventosInscritos()[evento._id]"
+          <app-event-card
+            [evento]="evento"
+            [usuarioId]="usuarioId()"
             [cargandoAccion]="procesandoEventoId() === evento._id"
             (apuntarse)="inscribirse(evento._id)"
             (darseDeBaja)="darseDeBaja(evento._id)">
           </app-event-card>
         } @empty {
-          <div class="col-span-full bg-white rounded-xl border border-gray-100 p-12 text-center shadow-sm">
-            <p class="text-lg font-semibold text-gray-800">No hay eventos disponibles</p>
-            <p class="mt-1 text-sm text-gray-500">Prueba a cambiar los filtros o publica el primer partido.</p>
+          <div class="estado-vacio col-span-full">
+            @if (hayFiltros()) {
+              <p class="estado-vacio__titulo">Ningún evento coincide con tu búsqueda</p>
+              <p class="estado-vacio__texto">Prueba con otros filtros o amplía la zona.</p>
+              <button type="button" class="btn btn--secundario" (click)="limpiarFiltros()">Quitar filtros</button>
+            } @else {
+              <p class="estado-vacio__titulo">No hay eventos disponibles</p>
+              <p class="estado-vacio__texto">Sé el primero en organizar un partido.</p>
+              <a routerLink="/eventos/nuevo" class="btn btn--primario">Publicar evento</a>
+            }
           </div>
         }
       </div>
+
+      @if (hayMas()) {
+        <div class="flex justify-center mt-8">
+          <button type="button" class="btn btn--secundario" (click)="cargarMas()" [disabled]="cargandoMas()" [attr.aria-busy]="cargandoMas()">
+            {{ cargandoMas() ? 'Cargando…' : 'Cargar más eventos' }}
+          </button>
+        </div>
+      }
     }
-    
-  </div>
+  </section>
 </div>
