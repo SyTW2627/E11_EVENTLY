@@ -1,32 +1,65 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layout/main-layout/main-layout';
-import { LoginComponent } from './features/auth/login/login';
-import { ProfileComponent } from './features/user/profile/profile';
-import { OnboardingComponent } from './features/auth/onboarding/onboarding';
-import { UserProvisioningComponent } from './features/admin/user-provisioning/user-provisioning';
-import { authGuard } from './core/guards/auth-guard';
-import { EventPublishComponent } from './features/events/event-publish/event-publish';
-import { RegistroComponent } from './registro/registro';
-import { EventBoardComponent } from './pages/event-board/event-board';
+import { authGuard, invitadoGuard } from './core/guards/auth-guard';
 
+// Todas las pantallas se cargan bajo demanda (lazy loading) salvo el layout.
 export const routes: Routes = [
   {
     path: '',
     component: MainLayoutComponent,
     children: [
-      // Ruta por defecto
-      { path: '', redirectTo: 'login', pathMatch: 'full'},
+      { path: '', pathMatch: 'full', redirectTo: 'eventos' },
 
-      // Ruta pública, cualquiera puede entrar
-      { path: 'login', component: LoginComponent }, // Ruta login
-      { path: 'registro', component: RegistroComponent },
+      // Solo para invitados
+      {
+        path: 'login',
+        title: 'Iniciar sesión · Evently',
+        canActivate: [invitadoGuard],
+        loadComponent: () => import('./features/auth/login/login').then((m) => m.LoginComponent),
+      },
+      {
+        path: 'registro',
+        title: 'Crear cuenta · Evently',
+        canActivate: [invitadoGuard],
+        loadComponent: () => import('./registro/registro').then((m) => m.RegistroComponent),
+      },
 
-      // Rutas privadas, solo entran si tienen token
-      { path: 'perfil', component: ProfileComponent, canActivate: [authGuard] },
-      { path: 'onboarding', component: OnboardingComponent, canActivate: [authGuard] },
-      { path: 'usuarios', component: UserProvisioningComponent, canActivate: [authGuard] },
-      { path: 'publicar', component: EventPublishComponent, canActivate: [authGuard] },
-      { path: 'tablon', component: EventBoardComponent, canActivate: [authGuard] },
-    ]
-  }
+      // Requieren sesión
+      {
+        path: 'eventos',
+        title: 'Eventos · Evently',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/event-board/event-board').then((m) => m.EventBoardComponent),
+      },
+      {
+        path: 'eventos/nuevo',
+        title: 'Publicar evento · Evently',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/events/event-publish/event-publish').then((m) => m.EventPublishComponent),
+      },
+      {
+        path: 'perfil',
+        title: 'Mi perfil · Evently',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/user/profile/profile').then((m) => m.ProfileComponent),
+      },
+      {
+        path: 'onboarding',
+        title: 'Bienvenida · Evently',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/auth/onboarding/onboarding').then((m) => m.OnboardingComponent),
+      },
+
+      // Rutas antiguas, se mantienen para no romper enlaces guardados
+      { path: 'tablon', redirectTo: 'eventos' },
+      { path: 'publicar', redirectTo: 'eventos/nuevo' },
+
+      {
+        path: '**',
+        title: 'Página no encontrada · Evently',
+        loadComponent: () => import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontradaComponent),
+      },
+    ],
+  },
 ];
