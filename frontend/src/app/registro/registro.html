@@ -1,78 +1,91 @@
 <div class="flex items-center justify-center min-h-[85vh] p-4">
   <div class="card w-full max-w-md sm:p-8 p-6">
-    
+
     <!-- Bloque de Branding y Bienvenida -->
     <div class="flex flex-col items-center mb-8 text-center">
-      <div class="w-12 h-12 bg-[#0a5c36] text-white rounded-xl flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shadow-green-900/20">Q</div>
-      <h2 class="text-2xl font-bold text-gray-900">Crea tu cuenta</h2>
+      <div class="w-12 h-12 bg-[#0a5c36] text-white rounded-xl flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shadow-green-900/20" aria-hidden="true">E</div>
+      <h1 class="text-2xl font-bold text-gray-900">Crea tu cuenta</h1>
       <p class="text-gray-500 text-sm mt-1.5">Únete a Evently y encuentra tu próximo partido</p>
     </div>
-    
-    <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-      
+
+    @if (errorMensaje()) {
+      <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
+        {{ errorMensaje() }}
+      </div>
+    }
+
+    <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4" novalidate>
+
+      <!-- Campo Nombre -->
+      <div class="flex flex-col gap-1.5">
+        <label for="nombre" class="text-sm font-semibold text-gray-700">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre" class="input-base" placeholder="¿Cómo te llamas?" autocomplete="name"
+          [attr.aria-invalid]="registroForm.controls.nombre.touched && registroForm.controls.nombre.invalid" aria-describedby="nombre-error">
+        <span id="nombre-error" class="text-red-600 text-xs font-medium">
+          @if (registroForm.controls.nombre.touched && registroForm.controls.nombre.hasError('required')) {
+            El nombre es obligatorio.
+          } @else if (registroForm.controls.nombre.touched && registroForm.controls.nombre.hasError('minlength')) {
+            El nombre debe tener al menos 2 caracteres.
+          } @else if (registroForm.controls.nombre.hasError('servidor')) {
+            {{ registroForm.controls.nombre.getError('servidor') }}
+          }
+        </span>
+      </div>
+
       <!-- Campo Email -->
       <div class="flex flex-col gap-1.5">
         <label for="email" class="text-sm font-semibold text-gray-700">Correo electrónico</label>
-        <input 
-          id="email" 
-          type="email" 
-          formControlName="email" 
-          class="input-base" 
-          placeholder="tu@email.com"
-        >
-        @if (registroForm.get('email')?.touched && registroForm.get('email')?.hasError('required')) {
-          <span class="text-red-500 text-xs font-medium mt-1">El email es obligatorio.</span>
-        }
-        @if (registroForm.get('email')?.touched && registroForm.get('email')?.hasError('email')) {
-          <span class="text-red-500 text-xs font-medium mt-1">Formato de email inválido.</span>
-        }
+        <input id="email" type="email" formControlName="email" class="input-base" placeholder="tu@email.com" autocomplete="email"
+          [attr.aria-invalid]="registroForm.controls.email.touched && registroForm.controls.email.invalid" aria-describedby="email-error">
+        <span id="email-error" class="text-red-600 text-xs font-medium">
+          @if (registroForm.controls.email.touched && registroForm.controls.email.hasError('required')) {
+            El email es obligatorio.
+          } @else if (registroForm.controls.email.touched && registroForm.controls.email.hasError('email')) {
+            El formato del email no es válido.
+          } @else if (registroForm.controls.email.hasError('servidor')) {
+            {{ registroForm.controls.email.getError('servidor') }}
+          }
+        </span>
       </div>
 
       <!-- Campo Contraseña -->
       <div class="flex flex-col gap-1.5">
         <label for="password" class="text-sm font-semibold text-gray-700">Contraseña</label>
-        <input 
-          id="password" 
-          type="password" 
-          formControlName="password" 
-          class="input-base" 
-          placeholder="Mínimo 6 caracteres"
-        >
-        @if (registroForm.get('password')?.touched && registroForm.get('password')?.hasError('required')) {
-          <span class="text-red-500 text-xs font-medium mt-1">La contraseña es obligatoria.</span>
-        }
-        @if (registroForm.get('password')?.touched && registroForm.get('password')?.hasError('minlength')) {
-          <span class="text-red-500 text-xs font-medium mt-1">Debe tener al menos 6 caracteres.</span>
-        }
+        <input id="password" type="password" formControlName="password" class="input-base" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
+          [attr.aria-invalid]="registroForm.controls.password.touched && registroForm.controls.password.invalid" aria-describedby="password-error">
+        <span id="password-error" class="text-red-600 text-xs font-medium">
+          @if (registroForm.controls.password.touched && registroForm.controls.password.hasError('required')) {
+            La contraseña es obligatoria.
+          } @else if (registroForm.controls.password.touched && registroForm.controls.password.hasError('minlength')) {
+            Debe tener al menos 6 caracteres.
+          } @else if (registroForm.controls.password.hasError('servidor')) {
+            {{ registroForm.controls.password.getError('servidor') }}
+          }
+        </span>
       </div>
 
       <!-- Campo Repetir Contraseña -->
       <div class="flex flex-col gap-1.5">
-        <label for="confirmPassword" class="text-sm font-semibold text-gray-700">Repetir Contraseña</label>
-        <input 
-          id="confirmPassword" 
-          type="password" 
-          formControlName="confirmPassword" 
-          class="input-base" 
-          placeholder="Vuelve a escribir la contraseña"
-        >
-        <!-- Mostramos el error si el validador personalizado (mismatch) salta -->
-        @if (registroForm.get('confirmPassword')?.touched && registroForm.hasError('mismatch')) {
-          <span class="text-red-500 text-xs font-medium mt-1">Las contraseñas no coinciden.</span>
-        }
+        <label for="confirmPassword" class="text-sm font-semibold text-gray-700">Repetir contraseña</label>
+        <input id="confirmPassword" type="password" formControlName="confirmPassword" class="input-base" placeholder="Vuelve a escribir la contraseña" autocomplete="new-password"
+          [attr.aria-invalid]="registroForm.controls.confirmPassword.touched && registroForm.hasError('mismatch')" aria-describedby="confirm-error">
+        <span id="confirm-error" class="text-red-600 text-xs font-medium">
+          @if (registroForm.controls.confirmPassword.touched && registroForm.hasError('mismatch')) {
+            Las contraseñas no coinciden.
+          }
+        </span>
       </div>
 
       <!-- Botón Enviar -->
-      <button type="submit" class="btn-primary w-full mt-4 py-3 text-base">
-        Registrarme gratis
+      <button type="submit" class="btn-primary w-full mt-4 py-3 text-base" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+        {{ enviando() ? 'Creando cuenta…' : 'Registrarme gratis' }}
       </button>
     </form>
 
-    <!-- Enlace de vuelta al login -->
     <div class="mt-6 text-center text-sm text-gray-600">
-      ¿Ya tienes cuenta? 
+      ¿Ya tienes cuenta?
       <a routerLink="/login" class="text-[#0a5c36] font-semibold hover:underline">Inicia sesión</a>
     </div>
-    
+
   </div>
 </div>

@@ -1,81 +1,98 @@
 import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { LoginComponent } from './login';
-import { AuthService } from '../../../services/auth/auth';
+import { AuthService } from '../../../core/services/auth';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
-  // Variables para nuestros "espías"
-  let authServiceSpy: any;
-  let routerSpy: any;
+  let authServiceSpy: { iniciarSesion: ReturnType<typeof vi.fn> };
+  let router: Router;
+  let queryParams: Record<string, string>;
 
   beforeEach(async () => {
-    // 1. Creamos objetos falsos que simulan ser los servicios reales
-    const authSpy = { iniciarSesion: vi.fn(), setToken: vi.fn() };
-    const rSpy = { navigate: vi.fn() };
+    authServiceSpy = { iniciarSesion: vi.fn() };
+    queryParams = {};
 
     await TestBed.configureTestingModule({
-      imports: [LoginComponent, ReactiveFormsModule], // El componente al ser standalone va en imports
+      imports: [LoginComponent],
       providers: [
-        { provide: AuthService, useValue: authSpy },
-        { provide: Router, useValue: rSpy }
+        provideRouter([]),
+        { provide: AuthService, useValue: authServiceSpy },
+        { provide: ActivatedRoute, useValue: { snapshot: { get queryParamMap() { return convertToParamMap(queryParams); } } } }
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
-    
-    // Inyectamos los espías para poder comprobar más tarde si se les llamó
-    authServiceSpy = TestBed.inject(AuthService) as any;
-    routerSpy = TestBed.inject(Router) as any;
-    
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     fixture.detectChanges();
   });
 
-  // TEST 1: Comprobar que el componente no está roto
+  const rellenar = () => {
+    component.loginForm.controls.email.setValue('yoel@ull.edu.es');
+    component.loginForm.controls.password.setValue('123456');
+  };
+
   it('debe crearse correctamente', () => {
     expect(component).toBeTruthy();
   });
 
-  // TEST 2: Lógica de negocio (Validaciones del formulario)
   it('debe requerir un email válido y una contraseña', () => {
-    const emailControl = component.loginForm.controls['email'];
-    const passwordControl = component.loginForm.controls['password'];
-
-    // Estado inicial vacío
+    const { email, password } = component.loginForm.controls;
     expect(component.loginForm.valid).toBe(false);
 
-    // Valores inválidos
-    emailControl.setValue('correo-falso'); // No tiene @
-    passwordControl.setValue('');
-    expect(emailControl.valid).toBe(false);
+    email.setValue('correo-falso');
+    password.setValue('');
+    expect(email.valid).toBe(false);
 
-    // Valores válidos
-    emailControl.setValue('yoel@ull.edu.es');
-    passwordControl.setValue('123456');
+    rellenar();
     expect(component.loginForm.valid).toBe(true);
   });
 
-  // TEST 3: Interacción con el usuario y flujos (Login exitoso)
-  it('debe llamar al backend, guardar el token y navegar al tablón si los datos son correctos', () => {
-    // Simulamos que el usuario rellena el formulario
-    component.loginForm.controls['email'].setValue('yoel@ull.edu.es');
-    component.loginForm.controls['password'].setValue('123456');
+  it('no llama al backend si el formulario no es válido y marca los campos', () => {
+    component.onSubmit();
+    expect(authServiceSpy.iniciarSesion).not.toHaveBeenCalled();
+    expect(component.loginForm.controls.email.touched).toBe(true);
+  });
 
-    // Le decimos a nuestro espía del backend que responda correctamente con un token
-    const respuestaSimulada = { token: 'token-jwt-falso-123' };
-    authServiceSpy.iniciarSesion.mockReturnValue(of(respuestaSimulada)); // 'of' crea un Observable
+  it('debe llamar al backend y navegar a los eventos si los datos son correctos', () => {
+    rellenar();
+    authServiceSpy.iniciarSesion.mockReturnValue(of({ token: 't', usuario: { nombre: 'Yoel' } }));
 
-    // Disparamos la función
     component.onSubmit();
 
-    // Comprobamos que el flujo hace todo lo que le pediste en el .ts
     expect(authServiceSpy.iniciarSesion).toHaveBeenCalledWith({ email: 'yoel@ull.edu.es', password: '123456' });
-    expect(authServiceSpy.setToken).toHaveBeenCalledWith('token-jwt-falso-123');
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/tablon']);
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/eventos');
+    expect(component.enviando()).toBe(false);
+  });
+
+  it('vuelve a la página que pedía el usuario (solo rutas internas)', () => {
+    rellenar();
+    authServiceSpy.iniciarSesion.mockReturnValue(of({ token: 't', usuario: { nombre: 'Yoel' } }));
+
+    queryParams = { redirect: '/eventos/abc' };
+    component.onSubmit();
+    expect(router.navigateByUrl).toHaveBeenLastCalledWith('/eventos/abc');
+
+    queryParams = { redirect: '//malicioso.example' };
+    component.onSubmit();
+    expect(router.navigateByUrl).toHaveBeenLastCalledWith('/eventos');
+  });
+
+  it('muestra el mensaje del backend si las credenciales son incorrectas', () => {
+    rellenar();
+    authServiceSpy.iniciarSesion.mockReturnValue(throwError(() => ({ status: 401, mensaje: 'Credenciales incorrectas' })));
+
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(component.errorMensaje()).toBe('Credenciales incorrectas');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
+      'Credenciales incorrectas'
+    );
   });
 });

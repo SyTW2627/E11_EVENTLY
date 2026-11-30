@@ -1,53 +1,59 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { AuthService } from '../../../services/auth/auth';
-import { Router } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth';
+import { ToastService } from '../../../core/services/toast';
+import { mensajeDeError } from '../../../core/models';
 
 @Component({
-  selector: 'app-login', 
+  selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrls: ['./login.scss']
 })
-export class LoginComponent { 
-  loginForm: FormGroup;       
+export class LoginComponent {
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
-  constructor(
-    private fb: FormBuilder, 
-    private authService: AuthService,
-    private router: Router 
-  ) {
-    // Creamos el formulario solo con email y password (el login no pide nombre)
-    this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
+  readonly enviando = signal(false);
+  readonly errorMensaje = signal('');
+
+  // El login solo pide email y contraseña
+  loginForm = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]]
+  });
+
+  onSubmit() {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+    if (this.enviando()) return;
+
+    this.enviando.set(true);
+    this.errorMensaje.set('');
+    this.authService.iniciarSesion(this.loginForm.getRawValue()).subscribe({
+      next: (respuesta) => {
+        this.enviando.set(false);
+        const nombre = respuesta.usuario?.nombre;
+        this.toast.exito(nombre ? `¡Hola de nuevo, ${nombre}!` : '¡Hola de nuevo!');
+        this.router.navigateByUrl(this.destinoTrasLogin());
+      },
+      error: (error: unknown) => {
+        this.enviando.set(false);
+        this.errorMensaje.set(mensajeDeError(error, 'No se ha podido iniciar sesión.'));
+      }
     });
   }
 
-  onSubmit() {
-    if (this.loginForm.valid) {
-      // Usamos el método iniciarSesion del servicio
-      this.authService.iniciarSesion(this.loginForm.value).subscribe({
-        next: (respuesta: any) => { // <-- Arreglado el tipado estricto
-          console.log('Login exitoso', respuesta);
-          
-          // 1. Guardamos el token en el localStorage (SCRUM-45)
-          if (respuesta.token) {
-             this.authService.setToken(respuesta.token);
-          }
-          
-          // 2. Redirigimos al perfil tras iniciar sesión (Atraviesa el Guard de la SCRUM-46)
-          this.router.navigate(['/tablon']); 
-        },
-        error: (error: any) => { 
-          console.error('Error en el login', error);
-          alert('Credenciales incorrectas');
-        }
-      });
-    } else {
-      this.loginForm.markAllAsTouched();
-    }
+  // Solo se aceptan redirecciones internas para evitar redirecciones abiertas a otros dominios.
+  private destinoTrasLogin(): string {
+    const redirect = this.route.snapshot.queryParamMap.get('redirect');
+    return redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/eventos';
   }
 }
