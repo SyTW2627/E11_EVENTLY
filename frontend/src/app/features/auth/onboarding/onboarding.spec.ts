@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { OnboardingComponent } from './onboarding';
 
 describe('OnboardingComponent', () => {
@@ -10,13 +10,9 @@ describe('OnboardingComponent', () => {
 
   beforeEach(async () => {
     // 1. Creamos un espía para el Router (para no navegar de verdad durante el test)
-    const rSpy = { navigate: vi.fn() };
-
     await TestBed.configureTestingModule({
       imports: [OnboardingComponent], // Al ser standalone, va en imports
-      providers: [
-        { provide: Router, useValue: rSpy }
-      ]
+      providers: [provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(OnboardingComponent);
@@ -24,6 +20,7 @@ describe('OnboardingComponent', () => {
     
     // Inyectamos el espía
     routerSpy = TestBed.inject(Router) as any;
+    vi.spyOn(routerSpy, 'navigate').mockResolvedValue(true);
     
     fixture.detectChanges();
   });

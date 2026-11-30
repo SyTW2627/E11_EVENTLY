@@ -34,15 +34,16 @@
       <div class="w-12 h-12 rounded-full bg-green-50 text-[#0a5c36] flex items-center justify-center font-bold text-xl mb-6 shadow-sm">3</div>
       <h3 class="text-xl font-bold text-gray-900 mb-3">Coordina y juega</h3>
       <p class="text-gray-500 text-sm md:text-base leading-relaxed">
-        Usa el chat interno de cada evento para decidir quién lleva el balón o cómo se paga la pista.
+        Consulta en la ficha del evento quién más se ha apuntado, cuándo y dónde se juega. ¡Y a disfrutar!
       </p>
     </div>
 
   </div>
 
   <!-- Botón de acción -->
-  <button (click)="comenzar()" class="btn-primary text-lg px-10 py-4 shadow-lg shadow-green-900/20 hover:scale-105 transform transition-all">
-    Configurar mi perfil
-  </button>
+  <div class="flex flex-wrap justify-center gap-3">
+    <button type="button" (click)="comenzar()" class="btn btn--primario btn--grande">Configurar mi perfil</button>
+    <a routerLink="/eventos" class="btn btn--secundario btn--grande">Ir directamente al tablón</a>
+  </div>
   
 </div>
