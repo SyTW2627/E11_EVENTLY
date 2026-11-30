@@ -494,6 +494,7 @@ Implementación: el registro tipado `frontend/src/app/shared/icons/iconos.ts` (o
 | Acciones | `buscar`, `filtro`, `chevron-abajo`, `chevron-arriba` | Buscador y botón de filtros del tablón |
 | Acciones | `anadir`, `editar`, `cancelar`, `ajustes`, `eliminar`, `compartir` | Publicar, editar, cancelar evento, gestionar y (reservados) eliminar y compartir |
 | Acciones | `entrar`, `salir`, `menu`, `cerrar` | Sesión, menú móvil y cierre de avisos |
+| Apariencia | `pantalla`, `sol`, `luna` | Selector de tema del perfil (Automático, Claro, Oscuro) |
 | Acciones | `flecha-izquierda`, `flecha-derecha` | «Volver» y «Ver detalles» |
 | Estados | `check`, `exito`, `error`, `aviso`, `info` | Guardar, toasts, avisos en línea y diálogos de confirmación |
 
@@ -532,7 +533,13 @@ Activado: ver §7.
 
 ## 7. Modo oscuro (diciembre 2026)
 
-La web sigue la preferencia del sistema (`prefers-color-scheme: dark`); no hay interruptor propio. Solo se redefinen los tokens en un bloque `@media` al final de `tokens.css`: ningún componente tiene colores propios del modo oscuro. Para que eso funcione, los valores que estaban escritos a mano (fondo translúcido de la cabecera, pie de tarjeta, esqueletos, bordes y fondos de error, sombras, velo del diálogo, anillo de foco, placeholder) pasan a ser tokens nuevos.
+Por defecto la web sigue la preferencia del sistema (`prefers-color-scheme: dark`). En **Mi perfil → Apariencia** cada persona puede elegir **Automático**, **Claro** u **Oscuro**:
+
+- La elección se aplica al momento y se guarda en el dispositivo (`localStorage`, clave `evently_tema`), no en la cuenta. `TemaService` (`core/services/tema.ts`) la aplica con el atributo `data-tema` de `<html>`; con «Automático» se quita el atributo y vuelve a mandar el sistema.
+- Un script en línea de `index.html` aplica la elección guardada antes de pintar la página, así que no hay parpadeo al recargar.
+- La barra del navegador móvil (`theme-color`) sigue también al tema elegido.
+
+Solo se redefinen los tokens: el mixin `tokens-oscuros` de `styles/tema-oscuro.scss` se aplica con `:root[data-tema='oscuro']` y, dentro de `@media (prefers-color-scheme: dark)`, con `:root:not([data-tema='claro'])`. Ningún componente tiene colores propios del modo oscuro. Para que eso funcione, los valores que estaban escritos a mano (fondo translúcido de la cabecera, pie de tarjeta, esqueletos, bordes y fondos de error, sombras, velo del diálogo, anillo de foco, placeholder) pasan a ser tokens nuevos.
 
 También se declara `color-scheme: dark` (los controles nativos —selects, fecha, hora, barras de desplazamiento— se ven oscuros) y `index.html` tiene un `theme-color` para cada esquema (`#0B5D3B` claro, `#0F1512` oscuro).
 
@@ -558,6 +565,6 @@ También se declara `color-scheme: dark` (los controles nativos —selects, fech
 
 En oscuro la marca pasa a un verde claro con texto oscuro encima, igual que el favicon y el logotipo en su variante oscura, y los botones primarios mantienen el mismo aspecto que el símbolo. El resto de deportes usa los tokens de marca, información y aviso, que ya cambian solos.
 
-Verificación: axe-core da 0 problemas en las 11 vistas, en escritorio y móvil, en los dos esquemas; el E2E `e2e/marca.spec.ts` comprueba que el fondo cambia con la preferencia del sistema. Capturas en `docs/capturas/oscuro/` (`ESQUEMA=dark node scripts/capturas.mjs docs/capturas/oscuro`).
+Verificación: axe-core da 0 problemas en las 11 vistas, en escritorio y móvil, con el sistema en claro y en oscuro y con el tema forzado en cada sentido; el E2E `e2e/marca.spec.ts` comprueba que el fondo cambia con la preferencia del sistema y con el selector del perfil (también tras recargar). Capturas en `docs/capturas/oscuro/` (`ESQUEMA=dark node scripts/capturas.mjs docs/capturas/oscuro`).
 
-**Para añadir un color nuevo**: defínelo como token en el `:root` claro y en el bloque oscuro, y comprueba el contraste en los dos.
+**Para añadir un color nuevo**: defínelo como token en el `:root` de `tokens.css` y en el mixin de `tema-oscuro.scss`, y comprueba el contraste en los dos.
