@@ -130,17 +130,17 @@
 
 .btn--peligro {
   background: var(--color-peligro);
-  color: #fff;
+  color: var(--color-sobre-peligro);
 
   &:hover:not(:disabled) { background: var(--color-peligro-hover); }
 }
 
 .btn--peligro-suave {
   background: var(--color-completo-fondo);
-  border-color: #e8b4b4;
+  border-color: var(--color-peligro-borde);
   color: var(--color-completo-texto);
 
-  &:hover:not(:disabled) { background: #f7d4d4; }
+  &:hover:not(:disabled) { background: var(--color-peligro-suave-hover); }
 }
 
 .btn--deshabilitado {
@@ -202,20 +202,20 @@
   font-size: var(--texto-cuerpo);
   transition: border-color var(--transicion-rapida), box-shadow var(--transicion-rapida);
 
-  &::placeholder { color: #6b766f; }
+  &::placeholder { color: var(--color-placeholder); }
 
   &:hover { border-color: var(--color-texto-atenuado); }
 
   &:focus {
     outline: none;
     border-color: var(--color-marca);
-    box-shadow: 0 0 0 3px rgb(11 93 59 / 0.25);
+    box-shadow: 0 0 0 3px var(--color-anillo-foco);
   }
 
   &[aria-invalid='true'] {
     border-color: var(--color-peligro);
 
-    &:focus { box-shadow: 0 0 0 3px rgb(180 35 35 / 0.2); }
+    &:focus { box-shadow: 0 0 0 3px var(--color-anillo-foco-peligro); }
   }
 }
 
@@ -326,7 +326,7 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
   line-height: 1.45;
 }
 
-.aviso--peligro { background: var(--color-completo-fondo); border-color: #eab8b8; color: var(--color-completo-texto); }
+.aviso--peligro { background: var(--color-completo-fondo); border-color: var(--color-peligro-borde); color: var(--color-completo-texto); }
 .aviso--neutro { background: var(--color-neutro-fondo); color: var(--color-neutro-texto); }
 .aviso--info { background: var(--color-info-fondo); color: var(--color-info-texto); }
 
@@ -345,7 +345,7 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
 }
 
 .estado-vacio--compacto { padding: var(--espacio-6) var(--espacio-4); }
-.estado-vacio--error { border-style: solid; border-color: #eab8b8; background: #fff8f8; }
+.estado-vacio--error { border-style: solid; border-color: var(--color-peligro-borde); background: var(--color-error-fondo-suave); }
 
 .estado-vacio__titulo { margin: 0; font-size: 18px; font-weight: var(--peso-extranegrita); color: var(--color-texto); }
 .estado-vacio__texto { margin: 0; max-width: 46ch; color: var(--color-texto-secundario); }
@@ -353,7 +353,7 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
 /* ---------- Esqueletos de carga ---------- */
 .esqueleto {
   border-radius: 8px;
-  background: linear-gradient(90deg, #e9ede8 25%, #f4f6f2 50%, #e9ede8 75%);
+  background: linear-gradient(90deg, var(--color-esqueleto-1) 25%, var(--color-esqueleto-2) 50%, var(--color-esqueleto-1) 75%);
   background-size: 200% 100%;
   animation: esqueleto 1.3s ease-in-out infinite;
 }
