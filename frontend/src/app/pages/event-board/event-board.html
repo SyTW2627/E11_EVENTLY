@@ -20,6 +20,15 @@
           placeholder="Título o instalación" maxlength="80" autocomplete="off">
       </div>
 
+      <button type="button" class="btn btn--secundario panel-filtros__conmutador" (click)="filtrosAbiertos.set(!filtrosAbiertos())"
+        [attr.aria-expanded]="filtrosAbiertos()" aria-controls="filtros-avanzados">
+        Filtros
+        @if (numFiltrosAvanzados() > 0) { <span class="pestana__contador">{{ numFiltrosAvanzados() }}</span> }
+        <span aria-hidden="true">{{ filtrosAbiertos() ? '▴' : '▾' }}</span>
+      </button>
+
+      <div id="filtros-avanzados" class="panel-filtros__avanzados" [class.panel-filtros__avanzados--abierto]="filtrosAbiertos()">
+
       <div class="campo">
         <label for="filtro-disciplina" class="campo__etiqueta">Deporte</label>
         <select id="filtro-disciplina" name="disciplina" [(ngModel)]="filtros.disciplina" class="campo__control">
@@ -49,6 +58,7 @@
       <div class="campo">
         <label for="filtro-fecha" class="campo__etiqueta">Fecha</label>
         <input id="filtro-fecha" type="date" name="fecha" [(ngModel)]="filtros.fecha" class="campo__control">
+      </div>
       </div>
 
       <div class="panel-filtros__acciones">
