@@ -1,98 +1,101 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { LOCALE_ID } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+import { vi } from 'vitest';
 import { EventCardComponent } from './event-card';
+import { Evento } from '../../core/models';
+import { eventoDePrueba, inscritos } from '../../../testing/datos-prueba';
+
+registerLocaleData(localeEs);
 
 describe('EventCardComponent', () => {
-  let component: EventCardComponent;
   let fixture: ComponentFixture<EventCardComponent>;
+  let component: EventCardComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EventCardComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), { provide: LOCALE_ID, useValue: 'es' }],
     }).compileComponents();
-
     fixture = TestBed.createComponent(EventCardComponent);
     component = fixture.componentInstance;
   });
 
-  it('debe crearse correctamente', () => {
-    expect(component).toBeTruthy();
+  function pintar(evento: Evento, usuarioId: string | null = 'yo', cargando = false) {
+    fixture.componentRef.setInput('evento', evento);
+    fixture.componentRef.setInput('usuarioId', usuarioId);
+    fixture.componentRef.setInput('cargandoAccion', cargando);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const boton = (el: HTMLElement) => el.querySelector('footer button') as HTMLButtonElement | null;
+
+  it('muestra título, disciplina, lugar, nivel y ocupación', () => {
+    const el = pintar(eventoDePrueba());
+    expect(el.textContent).toContain('Pachanga de Jueves');
+    expect(el.textContent).toContain('Fútbol');
+    expect(el.textContent).toContain('Pabellón ULL · La Laguna');
+    expect(el.textContent).toContain('Intermedio');
+    expect(el.textContent).toContain('1/4 apuntados');
+    expect(el.textContent).toContain('Quedan 3 plazas');
+    expect(el.querySelector('a[href="/eventos/e1"]')).toBeTruthy();
   });
 
-  it('debe calcular las plazas disponibles y el porcentaje de ocupación correctamente', () => {
-    component.aforoMaximo = 10;
-    component.inscritos = 3;
-    fixture.detectChanges();
-
-    expect(component.plazasDisponibles).toBe(7);
-    expect(component.porcentajeOcupacion).toBe(30);
-    expect(component.estaLleno).toBe(false);
-    expect(component.casiLleno).toBe(false);
+  it('calcula el porcentaje de ocupación y avisa de la última plaza', () => {
+    const el = pintar(eventoDePrueba({ inscritos: inscritos(3) }));
+    expect(component.porcentaje()).toBe(75);
+    expect(el.textContent).toContain('¡Última plaza!');
   });
 
-  it('debe marcar el evento como casi lleno cuando la ocupación es >= 75% y no está lleno', () => {
-    component.aforoMaximo = 8;
-    component.inscritos = 6;
-    fixture.detectChanges();
-
-    expect(component.porcentajeOcupacion).toBe(75);
-    expect(component.casiLleno).toBe(true);
-    expect(component.estaLleno).toBe(false);
+  it('un evento lleno se marca como completo y no deja apuntarse', () => {
+    const el = pintar(eventoDePrueba({ inscritos: inscritos(4) }));
+    expect(component.estado()).toBe('completo');
+    expect(el.textContent).toContain('Sin plazas libres');
+    expect(boton(el)).toBeNull();
+    expect(el.textContent).toContain('Completo');
   });
 
-  it('debe marcar el evento como lleno si los inscritos igualan el aforo máximo', () => {
-    component.aforoMaximo = 14;
-    component.inscritos = 14;
-    fixture.detectChanges();
-
-    expect(component.plazasDisponibles).toBe(0);
-    expect(component.porcentajeOcupacion).toBe(100);
-    expect(component.estaLleno).toBe(true);
+  it('emite apuntarse al pulsar «Apuntarme»', () => {
+    const el = pintar(eventoDePrueba());
+    const espia = vi.fn();
+    component.apuntarse.subscribe(espia);
+    boton(el)!.click();
+    expect(espia).toHaveBeenCalled();
   });
 
-  it('debe mostrar el texto "¡Completo!" en el HTML cuando el aforo está lleno', () => {
-    component.aforoMaximo = 4;
-    component.inscritos = 4;
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('¡Completo!');
-    expect(compiled.textContent).toContain('Sin plazas libres');
+  it('si el usuario está inscrito muestra la insignia y «Darme de baja»', () => {
+    const el = pintar(eventoDePrueba({ inscritos: inscritos(2, ['yo']) }));
+    expect(el.textContent).toContain('Inscrito');
+    const espia = vi.fn();
+    component.darseDeBaja.subscribe(espia);
+    expect(boton(el)!.textContent).toContain('Darme de baja');
+    boton(el)!.click();
+    expect(espia).toHaveBeenCalled();
   });
 
-  it('debe mostrar la insignia "Inscrito" cuando estaInscrito es true', () => {
-    component.estaInscrito = true;
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Inscrito');
+  it('el organizador no ve «Apuntarme» sino «Gestionar»', () => {
+    const el = pintar(eventoDePrueba(), 'org');
+    expect(el.textContent).toContain('Organizas');
+    expect(boton(el)).toBeNull();
+    expect(el.textContent).toContain('Gestionar');
   });
 
-  it('debe mostrar el botón "Apuntarme" y emitir apuntarse al hacer clic', () => {
-    const emitSpy = vi.spyOn(component.apuntarse, 'emit');
-    component.aforoMaximo = 10;
-    component.inscritos = 4;
-    component.estaInscrito = false;
-    fixture.detectChanges();
-
-    const boton = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
-    expect(boton.textContent?.trim()).toBe('Apuntarme');
-    boton.click();
-
-    expect(emitSpy).toHaveBeenCalledTimes(1);
+  it('deshabilita el botón mientras se procesa la acción', () => {
+    const el = pintar(eventoDePrueba(), 'yo', true);
+    expect(boton(el)!.disabled).toBe(true);
+    expect(boton(el)!.textContent).toContain('Procesando');
   });
 
-  it('debe mostrar el botón "Darme de baja" y emitir darseDeBaja si el usuario ya está inscrito', () => {
-    const emitSpy = vi.spyOn(component.darseDeBaja, 'emit');
-    component.estaInscrito = true;
-    fixture.detectChanges();
+  it('un evento cancelado o finalizado no ofrece acciones', () => {
+    let el = pintar(eventoDePrueba({ estado: 'cancelado' }));
+    expect(el.textContent).toContain('Cancelado');
+    expect(boton(el)).toBeNull();
 
-    const boton = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
-    expect(boton.textContent?.trim()).toBe('Darme de baja');
-    boton.click();
-
-    expect(emitSpy).toHaveBeenCalledTimes(1);
+    el = pintar(eventoDePrueba({ finalizado: true, inscritos: inscritos(2, ['yo']) }));
+    expect(el.textContent).toContain('Finalizado');
+    expect(boton(el)).toBeNull();
   });
 });
