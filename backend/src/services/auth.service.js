@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 const ErrorApi = require('../utils/ErrorApi');
+const { jwtSecret, jwtExpiresIn } = require('../config/env');
 
 const SALT_ROUNDS = 10;
 const MIN_PASSWORD_LENGTH = 6;
@@ -16,8 +17,7 @@ function generarToken(usuario) {
     },
   };
 
-  const secret = process.env.JWT_SECRET || 'secreto_temporal_evently_2026';
-  return jwt.sign(payload, secret, { expiresIn: '24h' });
+  return jwt.sign(payload, jwtSecret, { expiresIn: jwtExpiresIn });
 }
 
 // SCRUM-68: registra un nuevo usuario en MongoDB con contraseña hasheada.
@@ -31,11 +31,13 @@ async function registrarUsuario(cuerpo = {}) {
   }
 
   const emailNormalizado = typeof email === 'string' ? email.trim().toLowerCase() : '';
-  if (emailNormalizado) {
-    const existente = await Usuario.findOne({ email: emailNormalizado });
-    if (existente) {
-      throw new ErrorApi(409, 'Ya existe un usuario registrado con ese email');
-    }
+  if (!emailNormalizado) {
+    throw new ErrorApi(400, 'Los datos enviados no son válidos', { email: 'El email es obligatorio' });
+  }
+
+  const existente = await Usuario.findOne({ email: emailNormalizado });
+  if (existente) {
+    throw new ErrorApi(409, 'Ya existe un usuario registrado con ese email');
   }
 
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
