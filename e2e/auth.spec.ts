@@ -36,10 +36,7 @@ test.describe('Autenticación', () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  // FIXME: hoy POST /api/auth/login no comprueba la contraseña (devuelve un token para cualquier
-  // email y contraseña) y POST /api/auth/register no guarda el usuario. Este test describe el
-  // comportamiento correcto y debe activarse cuando se corrija el módulo de autenticación.
-  test.fixme('el login rechaza una contraseña incorrecta', async ({ request }) => {
+  test('el login rechaza una contraseña incorrecta', async ({ request }) => {
     const email = emailE2E();
     const registro = await request.post(`${API}/auth/register`, {
       data: { email, password: contrasenaAleatoria() },
