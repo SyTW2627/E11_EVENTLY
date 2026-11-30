@@ -1,3 +1,7 @@
+> **Documento superado.** Este fue el contrato inicial acordado antes de implementar la API. El
+> contrato vigente está en [`api-eventos.md`](api-eventos.md) (eventos e inscripciones) y en la lista
+> de endpoints del [README](../README.md#api). Se conserva como histórico.
+
 ## Login de Usuario
 
 **Petición (Angular envía a Node)**:
