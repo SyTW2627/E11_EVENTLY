@@ -1,12 +1,14 @@
 // Capturas de las pantallas principales (escritorio y móvil) con Playwright.
 // Requisitos: MongoDB, backend y frontend en marcha y datos de demo (cd backend && npm run seed).
 // Uso: node scripts/capturas.mjs [carpeta-de-salida]   (por defecto docs/capturas/despues)
+// Modo oscuro: ESQUEMA=dark node scripts/capturas.mjs docs/capturas/oscuro
 import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
 const WEB = process.env.WEB_URL ?? 'http://localhost:4200';
 const API = process.env.API_URL ?? 'http://localhost:3000/api';
 const SALIDA = process.argv[2] ?? 'docs/capturas/despues';
+const colorScheme = process.env.ESQUEMA === 'dark' ? 'dark' : 'light';
 const EMAIL = 'lucia@demo.evently.test';
 const PASSWORD = process.env.SEED_PASSWORD ?? 'evently-demo';
 
@@ -34,7 +36,7 @@ async function capturar(page, nombre, dispositivo) {
 
 for (const [dispositivo, viewport] of Object.entries(tamanos)) {
   // Invitado
-  const invitado = await browser.newContext({ viewport, locale: 'es-ES' });
+  const invitado = await browser.newContext({ viewport, locale: 'es-ES', colorScheme });
   let page = await invitado.newPage();
   for (const [nombre, ruta] of [['login', '/login'], ['registro', '/registro'], ['tablon-invitado', '/eventos'], ['404', '/ruta-inexistente']]) {
     await page.goto(WEB + ruta);
@@ -43,7 +45,7 @@ for (const [dispositivo, viewport] of Object.entries(tamanos)) {
   await invitado.close();
 
   // Con sesión
-  const conSesion = await browser.newContext({ viewport, locale: 'es-ES' });
+  const conSesion = await browser.newContext({ viewport, locale: 'es-ES', colorScheme });
   await conSesion.addInitScript(
     ([t, u]) => { localStorage.setItem('auth_token', t); localStorage.setItem('auth_usuario', u); },
     [token, JSON.stringify(usuario)]

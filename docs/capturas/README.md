@@ -4,6 +4,8 @@
 - `identidad-visual/antes/`: estado tras los PR de conexión, flujos y primera pasada de UI/UX (#51-#54), justo antes de la segunda ronda de diseño.
 - `despues/`: estado actual, con el logotipo, el set de iconos propio, los colores por deporte y las ilustraciones (rama `feature/identidad-visual-iconos`), con los datos de demo (`npm run seed`).
 
+- `oscuro/`: las mismas pantallas con el sistema en modo oscuro (`ESQUEMA=dark node scripts/capturas.mjs docs/capturas/oscuro`).
+
 Comparativas útiles de la segunda ronda: `tablon-*`, `detalle-*`, `perfil-*`, `publicar-*`, `login-*` y `404-*`.
 
 Cada pantalla tiene versión `-escritorio` (1280×800) y `-movil` (390×844). Las de `despues/` se regeneran con:
