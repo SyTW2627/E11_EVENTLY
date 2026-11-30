@@ -10,9 +10,10 @@ test.describe('Autenticación', () => {
     // Registro: guarda el token y lleva al onboarding
     await page.goto('/registro');
     await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
+    await page.getByLabel('Nombre').fill('Jugador E2E');
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Contraseña', { exact: true }).fill(password);
-    await page.getByLabel('Repetir Contraseña').fill(password);
+    await page.getByLabel('Repetir contraseña').fill(password);
     await page.locator('form button[type="submit"]').click();
 
     await expect(page).toHaveURL(/\/onboarding$/);
@@ -26,14 +27,14 @@ test.describe('Autenticación', () => {
     await page.getByLabel('Contraseña').fill(password);
     await page.locator('form button[type="submit"]').click();
 
-    await expect(page).toHaveURL(/\/tablon$/);
+    await expect(page).toHaveURL(/\/eventos$/);
     await expect(page.getByRole('heading', { name: 'Tablón de Eventos' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('auth_token'))).toBeTruthy();
   });
 
-  test('sin sesión, una ruta privada redirige al login', async ({ page }) => {
-    await page.goto('/tablon');
-    await expect(page).toHaveURL(/\/login$/);
+  test('sin sesión, una ruta privada redirige al login recordando la página', async ({ page }) => {
+    await page.goto('/perfil');
+    await expect(page).toHaveURL(/\/login\?redirect=%2Fperfil$/);
   });
 
   test('el login rechaza una contraseña incorrecta', async ({ request }) => {
