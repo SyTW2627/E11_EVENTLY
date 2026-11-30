@@ -1,15 +1,15 @@
-<div class="flex items-center justify-center min-h-[85vh] p-4">
-  <div class="card w-full max-w-md sm:p-8 p-6">
+<div class="acceso">
+  <div class="tarjeta acceso__tarjeta">
 
     <!-- Bloque de Branding y Bienvenida -->
-    <div class="flex flex-col items-center mb-8 text-center">
-      <div class="w-12 h-12 bg-[#0a5c36] text-white rounded-xl flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shadow-green-900/20" aria-hidden="true">E</div>
-      <h1 class="text-2xl font-bold text-gray-900">Bienvenido de nuevo</h1>
-      <p class="text-gray-500 text-sm mt-1.5">Inicia sesión para organizar tu próximo partido</p>
+    <div class="acceso__cabecera">
+      <div class="acceso__logo" aria-hidden="true">E</div>
+      <h1 class="acceso__titulo">Bienvenido de nuevo</h1>
+      <p class="acceso__subtitulo">Inicia sesión para organizar tu próximo partido</p>
     </div>
 
     @if (errorMensaje()) {
-      <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
+      <div class="aviso aviso--peligro mb-5" role="alert">
         {{ errorMensaje() }}
       </div>
     }
@@ -17,19 +17,19 @@
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4" novalidate>
 
       <!-- Campo Email -->
-      <div class="flex flex-col gap-1.5">
-        <label for="email" class="text-sm font-semibold text-gray-700">Correo electrónico</label>
+      <div class="campo">
+        <label for="email" class="campo__etiqueta">Correo electrónico</label>
         <input
           id="email"
           type="email"
           formControlName="email"
-          class="input-base"
+          class="campo__control"
           placeholder="tu@email.com"
           autocomplete="email"
           [attr.aria-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
           aria-describedby="email-error"
         >
-        <span id="email-error" class="text-red-600 text-xs font-medium">
+        <span id="email-error" class="campo__error">
           @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
             El email es obligatorio.
           } @else if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
@@ -39,19 +39,19 @@
       </div>
 
       <!-- Campo Contraseña -->
-      <div class="flex flex-col gap-1.5">
-        <label for="password" class="text-sm font-semibold text-gray-700">Contraseña</label>
+      <div class="campo">
+        <label for="password" class="campo__etiqueta">Contraseña</label>
         <input
           id="password"
           type="password"
           formControlName="password"
-          class="input-base"
+          class="campo__control"
           placeholder="••••••••"
           autocomplete="current-password"
           [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
           aria-describedby="password-error"
         >
-        <span id="password-error" class="text-red-600 text-xs font-medium">
+        <span id="password-error" class="campo__error">
           @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
             La contraseña es obligatoria.
           }
@@ -59,15 +59,15 @@
       </div>
 
       <!-- Botón Enviar -->
-      <button type="submit" class="btn-primary w-full mt-4 py-3 text-base" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+      <button type="submit" class="btn btn--primario btn--grande w-full mt-2" [disabled]="enviando()" [attr.aria-busy]="enviando()">
         {{ enviando() ? 'Entrando…' : 'Entrar a mi cuenta' }}
       </button>
     </form>
 
-    <div class="mt-6 text-center text-sm text-gray-600">
+    <p class="acceso__pie">
       ¿Aún no tienes cuenta?
-      <a routerLink="/registro" class="text-[#0a5c36] font-semibold hover:underline">Regístrate gratis</a>
-    </div>
+      <a routerLink="/registro" class="enlace-secundario">Regístrate gratis</a>
+    </p>
 
   </div>
 </div>

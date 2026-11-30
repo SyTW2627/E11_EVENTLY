@@ -387,3 +387,61 @@ textarea.campo__control { min-height: 110px; resize: vertical; line-height: 1.5;
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Pantallas de acceso (login y registro) ---------- */
+.acceso {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--espacio-6) 0 var(--espacio-8);
+
+  @media (min-width: 640px) { padding-top: var(--espacio-8); }
+}
+
+.acceso__tarjeta {
+  width: 100%;
+  max-width: 440px;
+
+  @media (min-width: 640px) { padding: var(--espacio-8); }
+}
+
+.acceso__cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--espacio-6);
+  text-align: center;
+}
+
+.acceso__logo {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--espacio-4);
+  border-radius: 14px;
+  background: var(--color-marca);
+  color: var(--color-texto-sobre-marca);
+  font-size: 26px;
+  font-weight: var(--peso-extranegrita);
+  box-shadow: 0 8px 20px rgb(11 93 59 / 0.25);
+}
+
+.acceso__titulo {
+  margin: 0;
+  font-size: 26px;
+  font-weight: var(--peso-extranegrita);
+  letter-spacing: -0.01em;
+}
+
+.acceso__subtitulo {
+  margin: var(--espacio-2) 0 0;
+  color: var(--color-texto-secundario);
+}
+
+.acceso__pie {
+  margin: var(--espacio-6) 0 0;
+  text-align: center;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-secundario);
+}
