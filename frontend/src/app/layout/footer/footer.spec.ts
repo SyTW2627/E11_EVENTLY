@@ -1,28 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Footer } from './footer';
+
 describe('FooterComponent', () => {
   let component: Footer;
   let fixture: ComponentFixture<Footer>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Footer]
+      imports: [Footer],
+      providers: [provideRouter([])] // Para los routerLink del pie
     }).compileComponents();
 
     fixture = TestBed.createComponent(Footer);
     component = fixture.componentInstance;
-    fixture.detectChanges(); // Renderizamos el HTML
+    fixture.detectChanges();
   });
 
-  // TEST 1: Comprobamos que el componente se levanta bien
   it('debe crearse correctamente', () => {
     expect(component).toBeTruthy();
   });
 
-  // TEST 2: Comprobamos el DOM (HTML estático)
-  it('debe mostrar el texto de copyright correcto en el HTML', () => {
+  it('debe mostrar el copyright con el año actual', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    // Buscamos el texto exacto dentro de la etiqueta footer
-    expect(compiled.textContent).toContain('© 2026 Evently App');
+    expect(compiled.textContent).toContain(`© ${new Date().getFullYear()} Evently`);
+  });
+
+  it('enlaza al tablón y a publicar evento', () => {
+    const enlaces = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(enlaces).toEqual(['/eventos', '/eventos/nuevo']);
   });
 });

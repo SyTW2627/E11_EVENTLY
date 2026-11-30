@@ -1,48 +1,55 @@
-<header class="bg-white border-b border-gray-100 px-6 py-4 flex justify-between items-center sticky top-0 z-50 shadow-sm">
-  
-  <!-- Izquierda: Logo (Siempre visible) -->
-  <div class="flex items-center gap-8">
-    <a routerLink="/eventos" class="flex items-center gap-2 text-xl font-bold text-gray-900 hover:opacity-80 transition-opacity">
-      <div class="w-8 h-8 bg-[#0a5c36] text-white rounded-lg flex items-center justify-center shadow-sm">Q</div>
-      <span>Evently</span>
+<header class="cabecera">
+  <div class="cabecera__barra">
+    <a routerLink="/eventos" class="marca" aria-label="Evently, ir al tablón de eventos">
+      <span class="marca__logo" aria-hidden="true">E</span>
+      <span class="marca__nombre">Evently</span>
     </a>
-    
-    <!-- Navegación: SOLO VISIBLE SI ESTÁ LOGUEADO -->
-    @if (isLoggedIn) {
-      <nav class="hidden md:flex gap-6 text-sm font-medium text-gray-500">
-        <a routerLink="/eventos" class="hover:text-[#0a5c36] transition-colors">Tablón</a>
-        <a routerLink="/perfil" class="hover:text-[#0a5c36] transition-colors">Perfil</a>
-      </nav>
-    }
+
+    <!-- Navegación principal (escritorio) -->
+    <nav class="nav" aria-label="Principal">
+      <a routerLink="/eventos" routerLinkActive="nav__enlace--activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="nav__enlace">Tablón</a>
+      @if (isLoggedIn) {
+        <a routerLink="/perfil" routerLinkActive="nav__enlace--activo" ariaCurrentWhenActive="page" class="nav__enlace">Perfil</a>
+      }
+    </nav>
+
+    <div class="cabecera__acciones">
+      @if (isLoggedIn) {
+        <a routerLink="/eventos/nuevo" class="btn btn--primario btn--pequeno solo-escritorio">+ Publicar evento</a>
+        <a routerLink="/perfil" class="avatar" [attr.aria-label]="'Mi perfil (' + (usuario()?.nombre ?? '') + ')'">{{ iniciales() }}</a>
+        <button type="button" (click)="logout()" class="btn btn--fantasma btn--pequeno solo-escritorio">Salir</button>
+      } @else {
+        <a routerLink="/login" class="btn btn--fantasma btn--pequeno solo-escritorio">Iniciar sesión</a>
+        <a routerLink="/registro" class="btn btn--primario btn--pequeno solo-escritorio">Regístrate</a>
+      }
+
+      <!-- Botón del menú (móvil) -->
+      <button type="button" class="boton-menu" (click)="menuAbierto.set(!menuAbierto())"
+        [attr.aria-expanded]="menuAbierto()" aria-controls="menu-movil"
+        [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @if (menuAbierto()) {
+            <path d="M6 6l12 12M18 6L6 18" />
+          } @else {
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          }
+        </svg>
+      </button>
+    </div>
   </div>
 
-  <!-- Derecha: Botones dinámicos según el estado -->
-  <div class="flex items-center gap-4">
-    
-    @if (isLoggedIn) {
-      <!-- ESTADO 1: Usuario Autenticado (Ve el avatar y publicar evento) -->
-      <button routerLink="/eventos/nuevo" class="hidden sm:block bg-[#0a5c36] text-white px-4 py-2 rounded-[50px] text-sm font-semibold hover:bg-[#08492b] transition-colors shadow-sm">
-        + Publicar evento
-      </button>
-      
-      <a routerLink="/perfil" [attr.aria-label]="'Mi perfil (' + (usuario()?.nombre ?? '') + ')'" class="w-9 h-9 rounded-full bg-green-50 border border-green-200 text-[#0a5c36] flex items-center justify-center font-bold text-sm cursor-pointer hover:bg-green-100 transition-colors">
-        {{ iniciales() }}
-      </a>
-
-      <!-- Añadimos el botón de Logout que llama a la función del .ts -->
-      <button (click)="logout()" class="text-sm font-semibold text-gray-400 hover:text-red-600 transition-colors ml-2">
-        Salir
-      </button>
-      
-    } @else {
-      <!-- ESTADO 2: Usuario Invitado (Ve opciones de entrar o registrarse) -->
-      <a routerLink="/login" class="text-sm font-semibold text-gray-600 hover:text-[#0a5c36] transition-colors">
-        Iniciar sesión
-      </a>
-      <a routerLink="/registro" class="hidden sm:block bg-[#0a5c36] text-white px-4 py-2 rounded-[50px] text-sm font-semibold hover:bg-[#08492b] transition-colors shadow-sm">
-        Regístrate
-      </a>
-    }
-    
-  </div>
+  <!-- Menú desplegable (móvil) -->
+  @if (menuAbierto()) {
+    <nav id="menu-movil" class="menu-movil" aria-label="Menú">
+      <a routerLink="/eventos" routerLinkActive="menu-movil__enlace--activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="menu-movil__enlace">Tablón</a>
+      @if (isLoggedIn) {
+        <a routerLink="/eventos/nuevo" routerLinkActive="menu-movil__enlace--activo" ariaCurrentWhenActive="page" class="menu-movil__enlace">Publicar evento</a>
+        <a routerLink="/perfil" routerLinkActive="menu-movil__enlace--activo" ariaCurrentWhenActive="page" class="menu-movil__enlace">Perfil</a>
+        <button type="button" class="menu-movil__enlace menu-movil__salir" (click)="logout()">Salir</button>
+      } @else {
+        <a routerLink="/login" class="menu-movil__enlace">Iniciar sesión</a>
+        <a routerLink="/registro" class="btn btn--primario">Regístrate</a>
+      }
+    </nav>
+  }
 </header>
