@@ -1,6 +1,6 @@
 // Test E2E del tablón de eventos (SCRUM-71).
-// El formulario de publicación todavía no envía datos a la API, así que el evento se publica por
-// API y se comprueba que aparece en el tablón usando el filtro de zona de la interfaz.
+// El evento se publica por API y se comprueba que aparece en el tablón usando el filtro de zona
+// de la interfaz. La publicación desde el formulario se prueba en flujos.spec.ts.
 import { test, expect } from './utils/fixtures';
 import { crearEventoPorApi, crearUsuarioAutenticado, idEjecucion } from './utils/datos';
 
@@ -22,5 +22,5 @@ test('un evento publicado aparece en el tablón al filtrar por su zona', async (
 
   const tarjeta = page.getByRole('heading', { name: evento.titulo });
   await expect(tarjeta).toBeVisible();
-  await expect(page.getByText(`Pabellón E2E (${zona})`)).toBeVisible();
+  await expect(page.getByText(`Pabellón E2E · ${zona}`)).toBeVisible();
 });

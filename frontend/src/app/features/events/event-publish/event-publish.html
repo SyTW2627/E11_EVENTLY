@@ -1,119 +1,177 @@
-<div class="flex items-start justify-center min-h-[85vh] p-4 pt-10 md:pt-16">
-  
-  <!-- Tarjeta principal ancha -->
-  <div class="card w-full max-w-4xl flex flex-col md:flex-row gap-10 sm:p-10 p-6">
-    
-    <!-- COLUMNA IZQUIERDA: Contexto y Consejos -->
-    <div class="flex flex-col md:w-1/3 md:border-r border-gray-100 md:pr-8">
-      
-      <!-- Icono decorativo -->
-      <div class="w-12 h-12 bg-green-50 text-[#0a5c36] rounded-xl flex items-center justify-center text-2xl mb-6 shadow-sm border border-green-100">
-        🏟️
-      </div>
-      
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">Publicar Partido</h2>
-      <p class="text-sm text-gray-500 mb-8 leading-relaxed">
-        Rellena los datos para que tu evento aparezca en el tablón. Cuanto más claro seas, más rápido se llenarán las plazas.
+<div class="pagina">
+  <a [routerLink]="modoEdicion() ? ['/eventos', id()] : ['/eventos']" class="enlace-volver">
+    <span aria-hidden="true">←</span> {{ modoEdicion() ? 'Volver al evento' : 'Volver al tablón' }}
+  </a>
+
+  <div class="formulario-evento">
+    <!-- Columna de contexto y consejos -->
+    <aside class="formulario-evento__lateral">
+      <div class="icono-marca" aria-hidden="true">🏟️</div>
+      <h1 class="pagina__titulo">{{ modoEdicion() ? 'Editar evento' : 'Publicar evento' }}</h1>
+      <p class="pagina__subtitulo">
+        @if (modoEdicion()) {
+          Los cambios se verán al momento en el tablón y en la ficha del evento.
+        } @else {
+          Rellena los datos para que tu evento aparezca en el tablón. Tú quedarás apuntado y ocuparás una plaza.
+        }
       </p>
-      
-      <!-- Sección de consejos (Se oculta en móviles para ahorrar espacio) -->
-      <div class="hidden md:flex flex-col gap-5 bg-gray-50 p-5 rounded-xl border border-gray-100">
-        <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider">Consejos para organizar</h3>
-        
-        <div class="flex items-start gap-3">
-          <div class="text-[#0a5c36] bg-white w-6 h-6 rounded-full flex items-center justify-center shadow-sm text-xs mt-0.5">📍</div>
-          <p class="text-xs text-gray-600 leading-relaxed"><strong class="text-gray-800">Sé específico:</strong> "Fútbol 7 en La Verdellada" atrae más que "Partido de fútbol".</p>
-        </div>
-        
-        <div class="flex items-start gap-3">
-          <div class="text-[#0a5c36] bg-white w-6 h-6 rounded-full flex items-center justify-center shadow-sm text-xs mt-0.5">👥</div>
-          <p class="text-xs text-gray-600 leading-relaxed"><strong class="text-gray-800">Plazas reales:</strong> Indica solo los jugadores que te faltan para completar los equipos.</p>
-        </div>
+
+      <div class="consejos">
+        <h2 class="consejos__titulo">Consejos para organizar</h2>
+        <p><strong>Sé específico:</strong> «Fútbol 7 en La Verdellada» atrae más que «Partido de fútbol».</p>
+        <p><strong>Aforo real:</strong> el máximo incluye tu plaza. Con aforo 10, caben 9 personas más.</p>
+        <p><strong>Nivel:</strong> indica el nivel esperado para que el partido esté equilibrado.</p>
       </div>
-    </div>
+    </aside>
 
-    <!-- COLUMNA DERECHA: El Formulario -->
-    <div class="md:w-2/3 flex flex-col justify-center">
-      
-      <form [formGroup]="publishForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-6">
-        
-        <!-- Fila 1: Título completo -->
-        <div class="flex flex-col gap-1.5">
-          <label for="titulo" class="text-sm font-semibold text-gray-700">Título del evento</label>
-          <input 
-            id="titulo" 
-            type="text" 
-            formControlName="titulo" 
-            class="input-base text-lg" 
-            placeholder="Ej. Pachanga de Fútbol 7 (Nivel Medio)"
-          >
+    <!-- Formulario -->
+    <section class="formulario-evento__principal">
+      @if (cargando()) {
+        <div aria-hidden="true" class="flex flex-col gap-4">
+          @for (i of [1, 2, 3, 4]; track i) { <div class="esqueleto esqueleto--campo"></div> }
         </div>
+        <p class="sr-only" role="status">Cargando evento…</p>
+      } @else if (errorCarga()) {
+        <div class="estado-vacio estado-vacio--error" role="alert">
+          <p class="estado-vacio__titulo">No puedes editar este evento</p>
+          <p class="estado-vacio__texto">{{ errorCarga() }}</p>
+          <a [routerLink]="['/eventos', id()]" class="btn btn--secundario">Ver el evento</a>
+        </div>
+      } @else {
+        @if (errorEnvio()) {
+          <div class="aviso aviso--peligro mb-4" role="alert">{{ errorEnvio() }}</div>
+        }
 
-        <!-- Fila 2: Deporte y Participantes -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div class="flex flex-col gap-1.5">
-            <label for="deporte" class="text-sm font-semibold text-gray-700">Deporte</label>
-            <select id="deporte" formControlName="deporte" class="input-base bg-white cursor-pointer">
-              <option value="" disabled selected>Selecciona...</option>
-              <option value="futbol">Fútbol</option>
-              <option value="baloncesto">Baloncesto</option>
-              <option value="padel">Pádel</option>
-              <option value="voley">Vóley Playa</option>
-            </select>
+        <form [formGroup]="publishForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5" novalidate>
+          <div class="campo">
+            <label for="titulo" class="campo__etiqueta">Título del evento</label>
+            <input id="titulo" type="text" formControlName="titulo" class="campo__control" maxlength="80"
+              placeholder="Ej. Pachanga de fútbol 7 (nivel medio)" [attr.aria-invalid]="publishForm.controls.titulo.touched && publishForm.controls.titulo.invalid" aria-describedby="titulo-error">
+            <span id="titulo-error" class="campo__error">
+              @if (error('titulo', 'required')) { El título es obligatorio. }
+              @else if (error('titulo', 'minlength')) { El título debe tener al menos 3 caracteres. }
+              @else if (error('titulo', 'servidor')) { {{ publishForm.controls.titulo.getError('servidor') }} }
+            </span>
           </div>
-          
-          <div class="flex flex-col gap-1.5">
-            <label for="participantes" class="text-sm font-semibold text-gray-700">Huecos libres</label>
-            <div class="relative">
-              <input 
-                id="participantes" 
-                type="number" 
-                min="1" 
-                formControlName="maxParticipantes" 
-                class="input-base pl-10" 
-                placeholder="Ej. 4"
-              >
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">👤</span>
+
+          <div class="campo-fila">
+            <div class="campo">
+              <label for="disciplina" class="campo__etiqueta">Deporte</label>
+              <select id="disciplina" formControlName="disciplina" class="campo__control"
+                [attr.aria-invalid]="publishForm.controls.disciplina.touched && publishForm.controls.disciplina.invalid" aria-describedby="disciplina-error">
+                <option value="" disabled>Selecciona un deporte</option>
+                @for (d of disciplinas; track d.valor) { <option [value]="d.valor">{{ d.nombre }}</option> }
+              </select>
+              <span id="disciplina-error" class="campo__error">
+                @if (error('disciplina', 'required')) { Elige un deporte. }
+                @else if (error('disciplina', 'servidor')) { {{ publishForm.controls.disciplina.getError('servidor') }} }
+              </span>
+            </div>
+            <div class="campo">
+              <label for="nivel" class="campo__etiqueta">Nivel</label>
+              <select id="nivel" formControlName="nivel" class="campo__control">
+                @for (n of niveles; track n.valor) { <option [value]="n.valor">{{ n.nombre }}</option> }
+              </select>
             </div>
           </div>
-        </div>
 
-        <!-- Fila 3: Fecha y Ubicación -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div class="flex flex-col gap-1.5">
-            <label for="fecha" class="text-sm font-semibold text-gray-700">Fecha del partido</label>
-            <input 
-              id="fecha" 
-              type="date" 
-              formControlName="fecha" 
-              class="input-base"
-            >
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="ubicacion" class="text-sm font-semibold text-gray-700">Ubicación</label>
-            <div class="relative">
-              <input 
-                id="ubicacion" 
-                type="text" 
-                formControlName="ubicacion" 
-                class="input-base pl-10" 
-                placeholder="Ej. Campus de Guajara"
-              >
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">📍</span>
+          <div class="campo-fila">
+            <div class="campo">
+              <label for="instalacion" class="campo__etiqueta">Instalación</label>
+              <input id="instalacion" type="text" formControlName="instalacion" class="campo__control" maxlength="100"
+                placeholder="Ej. Pabellón del Campus de Guajara" [attr.aria-invalid]="publishForm.controls.instalacion.touched && publishForm.controls.instalacion.invalid" aria-describedby="instalacion-error">
+              <span id="instalacion-error" class="campo__error">
+                @if (error('instalacion', 'required')) { Indica dónde se juega. }
+                @else if (error('instalacion', 'servidor')) { {{ publishForm.controls.instalacion.getError('servidor') }} }
+              </span>
+            </div>
+            <div class="campo">
+              <label for="zona" class="campo__etiqueta">Zona</label>
+              <input id="zona" type="text" formControlName="zona" class="campo__control" maxlength="60"
+                placeholder="Ej. La Laguna" [attr.aria-invalid]="publishForm.controls.zona.touched && publishForm.controls.zona.invalid" aria-describedby="zona-error">
+              <span id="zona-error" class="campo__error">
+                @if (error('zona', 'required')) { Indica la zona o el municipio. }
+                @else if (error('zona', 'servidor')) { {{ publishForm.controls.zona.getError('servidor') }} }
+              </span>
             </div>
           </div>
-        </div>
 
-        <!-- Botón de acción -->
-        <div class="mt-4 pt-6 border-t border-gray-100 flex justify-end">
-          <button type="submit" class="btn-primary px-8 py-3 text-base shadow-lg shadow-green-900/20 w-full sm:w-auto">
-            Publicar en el tablón
-          </button>
-        </div>
+          <div class="campo-fila campo-fila--tres">
+            <div class="campo">
+              <label for="fecha" class="campo__etiqueta">Fecha</label>
+              <input id="fecha" type="date" formControlName="fecha" class="campo__control" [min]="hoy"
+                [attr.aria-invalid]="(publishForm.controls.fecha.touched && publishForm.controls.fecha.invalid) || errorGrupo('fechaPasada', 'fecha', 'horaInicio')" aria-describedby="fecha-error">
+              <span id="fecha-error" class="campo__error">
+                @if (error('fecha', 'required')) { Elige la fecha. }
+                @else if (errorGrupo('fechaPasada', 'fecha', 'horaInicio')) { La fecha y hora de inicio deben ser futuras. }
+                @else if (error('fecha', 'servidor')) { {{ publishForm.controls.fecha.getError('servidor') }} }
+              </span>
+            </div>
+            <div class="campo">
+              <label for="horaInicio" class="campo__etiqueta">Hora de inicio</label>
+              <input id="horaInicio" type="time" formControlName="horaInicio" class="campo__control"
+                [attr.aria-invalid]="publishForm.controls.horaInicio.touched && publishForm.controls.horaInicio.invalid" aria-describedby="horaInicio-error">
+              <span id="horaInicio-error" class="campo__error">
+                @if (error('horaInicio', 'required')) { Indica la hora de inicio. }
+              </span>
+            </div>
+            <div class="campo">
+              <label for="horaFin" class="campo__etiqueta">Hora de fin</label>
+              <input id="horaFin" type="time" formControlName="horaFin" class="campo__control"
+                [attr.aria-invalid]="(publishForm.controls.horaFin.touched && publishForm.controls.horaFin.invalid) || errorGrupo('finAntesDeInicio', 'horaFin')" aria-describedby="horaFin-error">
+              <span id="horaFin-error" class="campo__error">
+                @if (error('horaFin', 'required')) { Indica la hora de fin. }
+                @else if (errorGrupo('finAntesDeInicio', 'horaFin')) { Debe ser posterior a la hora de inicio. }
+                @else if (error('horaFin', 'servidor')) { {{ publishForm.controls.horaFin.getError('servidor') }} }
+              </span>
+            </div>
+          </div>
 
-      </form>
-    </div>
-    
+          <div class="campo-fila">
+            <div class="campo">
+              <label for="aforoMin" class="campo__etiqueta">Aforo mínimo</label>
+              <input id="aforoMin" type="number" inputmode="numeric" min="2" max="200" step="1" formControlName="aforoMin" class="campo__control"
+                [attr.aria-invalid]="publishForm.controls.aforoMin.touched && publishForm.controls.aforoMin.invalid" aria-describedby="aforoMin-ayuda aforoMin-error">
+              <span id="aforoMin-ayuda" class="campo__ayuda">Personas necesarias para jugar (mínimo 2).</span>
+              <span id="aforoMin-error" class="campo__error">
+                @if (error('aforoMin', 'required')) { Indica el aforo mínimo. }
+                @else if (error('aforoMin', 'min')) { El aforo mínimo es 2 personas. }
+                @else if (error('aforoMin', 'max')) { El máximo permitido es 200. }
+              </span>
+            </div>
+            <div class="campo">
+              <label for="aforoMax" class="campo__etiqueta">Aforo máximo</label>
+              <input id="aforoMax" type="number" inputmode="numeric" min="2" max="200" step="1" formControlName="aforoMax" class="campo__control"
+                [attr.aria-invalid]="(publishForm.controls.aforoMax.touched && publishForm.controls.aforoMax.invalid) || errorGrupo('aforoIncoherente', 'aforoMax', 'aforoMin')" aria-describedby="aforoMax-ayuda aforoMax-error">
+              <span id="aforoMax-ayuda" class="campo__ayuda">Incluye tu plaza como organizador.</span>
+              <span id="aforoMax-error" class="campo__error">
+                @if (error('aforoMax', 'required')) { Indica el aforo máximo. }
+                @else if (modoEdicion() && error('aforoMax', 'min')) { No puede ser menor que los {{ inscritosActuales() }} inscritos actuales. }
+                @else if (error('aforoMax', 'min')) { El aforo máximo es al menos 2 personas. }
+                @else if (error('aforoMax', 'max')) { El máximo permitido es 200. }
+                @else if (errorGrupo('aforoIncoherente', 'aforoMax', 'aforoMin')) { Debe ser mayor o igual que el aforo mínimo. }
+                @else if (error('aforoMax', 'servidor')) { {{ publishForm.controls.aforoMax.getError('servidor') }} }
+              </span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <div class="flex justify-between items-baseline">
+              <label for="descripcion" class="campo__etiqueta">Descripción</label>
+              <span class="campo__ayuda">Opcional · {{ publishForm.controls.descripcion.value.length }}/500</span>
+            </div>
+            <textarea id="descripcion" formControlName="descripcion" rows="4" maxlength="500" class="campo__control"
+              placeholder="Qué hay que llevar, cómo se paga la pista, si hay balón…"></textarea>
+          </div>
+
+          <div class="formulario-evento__acciones">
+            <a [routerLink]="modoEdicion() ? ['/eventos', id()] : ['/eventos']" class="btn btn--fantasma">Cancelar</a>
+            <button type="submit" class="btn btn--primario btn--grande" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+              @if (enviando()) { Guardando… } @else if (modoEdicion()) { Guardar cambios } @else { Publicar en el tablón }
+            </button>
+          </div>
+        </form>
+      }
+    </section>
   </div>
 </div>

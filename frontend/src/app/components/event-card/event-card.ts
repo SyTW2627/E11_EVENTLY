@@ -1,38 +1,42 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Evento } from '../../core/models';
+import {
+  NOMBRE_ESTADO,
+  estadoEvento,
+  estaInscrito,
+  esOrganizador,
+  nombreDisciplina,
+  nombreNivel,
+  plazasLibres,
+  porcentajeOcupacion,
+} from '../../core/utils/evento.utils';
 
+// Tarjeta de un evento del tablón. El estado (inscrito, organizador, completo...) se deriva
+// siempre de los datos del evento y del usuario de la sesión, nunca de un estado local.
 @Component({
   selector: 'app-event-card',
+  imports: [DatePipe, RouterLink],
   templateUrl: './event-card.html',
   styleUrls: ['./event-card.scss']
 })
 export class EventCardComponent {
-  @Input() titulo: string = 'Partido amistoso';
-  @Input() deporte: string = 'Fútbol';
-  @Input() fecha: string = 'Próximamente';
-  @Input() lugar: string = 'Por determinar';
-  @Input() nivel: string = 'Amateur';
-  @Input() inscritos: number = 0;
-  @Input() aforoMaximo: number = 10;
-  @Input() estaInscrito: boolean = false;
-  @Input() cargandoAccion: boolean = false;
+  readonly evento = input.required<Evento>();
+  readonly usuarioId = input<string | null>(null);
+  readonly cargandoAccion = input(false);
 
-  @Output() apuntarse = new EventEmitter<void>();
-  @Output() darseDeBaja = new EventEmitter<void>();
+  readonly apuntarse = output<void>();
+  readonly darseDeBaja = output<void>();
 
-  get plazasDisponibles(): number {
-    return Math.max(0, this.aforoMaximo - this.inscritos);
-  }
-
-  get estaLleno(): boolean {
-    return this.inscritos >= this.aforoMaximo;
-  }
-
-  get porcentajeOcupacion(): number {
-    if (this.aforoMaximo <= 0) return 0;
-    return Math.min(100, Math.round((this.inscritos / this.aforoMaximo) * 100));
-  }
-
-  get casiLleno(): boolean {
-    return !this.estaLleno && this.porcentajeOcupacion >= 75;
-  }
+  readonly estado = computed(() => estadoEvento(this.evento()));
+  readonly nombreEstado = computed(() => NOMBRE_ESTADO[this.estado()]);
+  readonly inscritos = computed(() => this.evento().inscritos?.length ?? 0);
+  readonly plazas = computed(() => plazasLibres(this.evento()));
+  readonly porcentaje = computed(() => porcentajeOcupacion(this.evento()));
+  readonly casiLleno = computed(() => this.estado() === 'abierto' && this.porcentaje() >= 75);
+  readonly organizo = computed(() => esOrganizador(this.evento(), this.usuarioId()));
+  readonly inscrito = computed(() => estaInscrito(this.evento(), this.usuarioId()));
+  readonly disciplina = computed(() => nombreDisciplina(this.evento().disciplina));
+  readonly nivel = computed(() => nombreNivel(this.evento().nivel));
 }

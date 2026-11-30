@@ -1,0 +1,67 @@
+.formulario-evento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-6);
+  padding: var(--espacio-6);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-tarjeta);
+  border-radius: var(--radio-tarjeta);
+
+  @media (min-width: 900px) {
+    grid-template-columns: 280px 1fr;
+    gap: var(--espacio-8);
+    padding: var(--espacio-8);
+  }
+}
+
+.formulario-evento__lateral {
+  @media (min-width: 900px) {
+    padding-right: var(--espacio-6);
+    border-right: 1px solid var(--color-borde-tarjeta);
+  }
+}
+
+.icono-marca {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--espacio-4);
+  border-radius: var(--radio-control);
+  background: var(--color-marca-suave-1);
+  font-size: 24px;
+}
+
+.consejos {
+  display: none;
+  margin-top: var(--espacio-6);
+  padding: var(--espacio-5);
+  border-radius: var(--radio-control);
+  background: var(--color-fondo-pagina);
+  font-size: var(--texto-secundario);
+  color: var(--color-texto-secundario);
+  line-height: 1.5;
+
+  p { margin: var(--espacio-3) 0 0; }
+  strong { color: var(--color-texto); }
+
+  @media (min-width: 900px) { display: block; }
+}
+
+.consejos__titulo {
+  margin: 0;
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-negrita);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-texto);
+}
+
+.formulario-evento__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-5);
+  border-top: 1px solid var(--color-borde-tarjeta);
+}

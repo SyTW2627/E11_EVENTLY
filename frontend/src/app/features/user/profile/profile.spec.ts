@@ -1,110 +1,103 @@
-import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { LOCALE_ID } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ProfileComponent } from './profile'; // Pon './profile.component' si procede
-import { ApiService } from '../../../core/services/api';
+import { vi } from 'vitest';
+import { ProfileComponent } from './profile';
+import { UsuariosService } from '../../../core/services/usuarios';
+import { ToastService } from '../../../core/services/toast';
+import { eventoDePrueba, usuarioDePrueba } from '../../../../testing/datos-prueba';
+
+registerLocaleData(localeEs);
 
 describe('ProfileComponent', () => {
-  let component: ProfileComponent;
   let fixture: ComponentFixture<ProfileComponent>;
-  let apiSpy: any;
+  let component: ProfileComponent;
+  let usuarios: Record<string, ReturnType<typeof vi.fn>>;
+  let toast: Record<string, ReturnType<typeof vi.fn>>;
 
   beforeEach(async () => {
-    // 1. Creamos el espía del ApiService para no tocar la base de datos real
-    const spy = { put: vi.fn() };
-
+    usuarios = {
+      perfil: vi.fn().mockReturnValue(of({ usuario: usuarioDePrueba({ preferencias: { disciplinas: ['padel'], zona: 'La Laguna' } }) })),
+      editarPerfil: vi.fn(),
+      misEventos: vi.fn().mockReturnValue(of({ eventos: [eventoDePrueba({ _id: 'o1', titulo: 'Mi pachanga' })] })),
+      misInscripciones: vi.fn().mockReturnValue(of({ eventos: [] })),
+    };
+    toast = { exito: vi.fn(), error: vi.fn() };
     await TestBed.configureTestingModule({
-      imports: [ProfileComponent, ReactiveFormsModule],
+      imports: [ProfileComponent],
       providers: [
-        { provide: ApiService, useValue: spy }
-      ]
+        provideRouter([]),
+        { provide: LOCALE_ID, useValue: 'es' },
+        { provide: UsuariosService, useValue: usuarios },
+        { provide: ToastService, useValue: toast },
+      ],
     }).compileComponents();
-
     fixture = TestBed.createComponent(ProfileComponent);
     component = fixture.componentInstance;
-    apiSpy = TestBed.inject(ApiService) as any;
-    
-    // Espiamos los alerts y console.log/error de forma global para este componente
-    vi.spyOn(window, 'alert');
-    vi.spyOn(console, 'log');
-    vi.spyOn(console, 'error');
-    
     fixture.detectChanges();
   });
 
-  // TEST 1: Comprobar creación
-  it('debe crearse correctamente', () => {
-    expect(component).toBeTruthy();
+  const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+  it('carga el perfil real del usuario y rellena el formulario', () => {
+    expect(usuarios['perfil']).toHaveBeenCalled();
+    expect(component.profileForm.controls.nombre.value).toBe('Lucía Ortega');
+    expect(component.profileForm.controls.disciplinas.value).toEqual(['padel']);
+    expect(texto()).toContain('lucia@ull.edu.es');
+    expect(component.iniciales()).toBe('LO');
   });
 
-  // TEST 2: Validaciones complejas (Regex del Teléfono)
-  it('debe validar que el teléfono tenga exactamente 9 números', () => {
-    const telefonoControl = component.profileForm.controls['telefono'];
-
-    // Caso incorrecto: letras
-    telefonoControl.setValue('abc123456');
-    expect(telefonoControl.valid).toBe(false);
-
-    // Caso incorrecto: más de 9 números
-    telefonoControl.setValue('1234567890');
-    expect(telefonoControl.valid).toBe(false);
-
-    // Caso correcto: exactamente 9 números
-    telefonoControl.setValue('600123456');
-    expect(telefonoControl.valid).toBe(true);
+  it('valida el nombre', () => {
+    component.profileForm.controls.nombre.setValue('A');
+    expect(component.profileForm.controls.nombre.hasError('minlength')).toBe(true);
+    component.onSubmit();
+    expect(usuarios['editarPerfil']).not.toHaveBeenCalled();
   });
 
-  // TEST 3: Flujo de actualización exitoso
-  it('debe hacer una petición PUT y mostrar un alert de éxito si el formulario es válido', () => {
-    // Rellenamos el formulario con datos válidos
-    component.profileForm.patchValue({
-      nombre: 'Yoel',
-      apellidos: 'Sánchez',
-      telefono: '600111222',
-      biografia: 'Hola soy Yoel'
+  it('guarda los cambios con PUT /users/me y avisa', () => {
+    component.profileForm.controls.nivel.setValue('avanzado');
+    component.alternarDisciplina('futbol');
+    usuarios['editarPerfil'].mockReturnValue(of({ usuario: usuarioDePrueba({ nivel: 'avanzado' }) }));
+
+    component.onSubmit();
+
+    expect(usuarios['editarPerfil']).toHaveBeenCalledWith({
+      nombre: 'Lucía Ortega',
+      nivel: 'avanzado',
+      preferencias: { disciplinas: ['padel', 'futbol'], zona: 'La Laguna' },
     });
-
-    // Simulamos que el backend responde con un 200 OK
-    apiSpy.put.mockReturnValue(of({ success: true }));
-
-    // Lanzamos el submit
-    component.onSubmit();
-
-    // Verificamos que se llamó a la API con los datos correctos y la URL correcta
-    expect(apiSpy.put).toHaveBeenCalledWith('users/profile', {
-      nombre: 'Yoel',
-      apellidos: 'Sánchez',
-      telefono: '600111222',
-      biografia: 'Hola soy Yoel'
-    });
-    
-    // Verificamos que se mostró el mensaje de éxito al usuario
-    expect(window.alert).toHaveBeenCalledWith('Tus datos se han guardado correctamente.');
+    expect(toast['exito']).toHaveBeenCalledWith('Tus datos se han guardado.');
+    expect(component.profileForm.dirty).toBe(false);
   });
 
-  // TEST 4: Flujo de error del servidor
-  it('debe mostrar un alert de error si la petición PUT falla', () => {
-    component.profileForm.patchValue({ nombre: 'Yoel', apellidos: 'Sánchez' });
-    
-    // Simulamos que el servidor está caído o devuelve un Error 500
-    apiSpy.put.mockReturnValue(throwError(() => new Error('Error de conexión')));
-
+  it('muestra el error si no se pueden guardar los cambios', () => {
+    component.profileForm.markAsDirty();
+    usuarios['editarPerfil'].mockReturnValue(throwError(() => ({ status: 500, mensaje: 'Ha ocurrido un error en el servidor.' })));
     component.onSubmit();
-
-    expect(window.alert).toHaveBeenCalledWith('Hubo un error al guardar los datos.');
+    fixture.detectChanges();
+    expect(component.errorGuardado()).toBe('Ha ocurrido un error en el servidor.');
   });
 
-  // TEST 5: Control de validación (Envío en blanco)
-  it('debe marcar todos los campos como "touched" y no llamar a la API si el formulario es inválido', () => {
-    // Dejamos el form vacío intencionadamente
-    component.onSubmit();
+  it('lista mis eventos organizados y, al cambiar de pestaña, mis inscripciones', () => {
+    expect(texto()).toContain('Mi pachanga');
+    component.pestana.set('inscripciones');
+    fixture.detectChanges();
+    expect(texto()).toContain('No te has apuntado a ningún evento');
+  });
 
-    // La petición a la API nunca debió dispararse
-    expect(apiSpy.put).not.toHaveBeenCalled();
-    
-    // Los campos obligatorios debieron marcarse como tocados para que el HTML enseñe el mensaje en rojo
-    expect(component.profileForm.controls['nombre'].touched).toBe(true);
-    expect(component.profileForm.controls['apellidos'].touched).toBe(true);
+  it('las pestañas se manejan con las flechas del teclado', () => {
+    component.alPulsarTecla(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(component.pestana()).toBe('inscripciones');
+  });
+
+  it('si falla la carga del perfil ofrece reintentar', async () => {
+    usuarios['perfil'].mockReturnValue(throwError(() => ({ status: 0, mensaje: 'Sin conexión' })));
+    component.cargarPerfil();
+    fixture.detectChanges();
+    expect(texto()).toContain('Sin conexión');
+    expect(texto()).toContain('Reintentar');
   });
 });

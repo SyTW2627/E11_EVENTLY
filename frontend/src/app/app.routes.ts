@@ -24,11 +24,10 @@ export const routes: Routes = [
         loadComponent: () => import('./registro/registro').then((m) => m.RegistroComponent),
       },
 
-      // Requieren sesión
+      // Lectura pública: el tablón y la ficha de un evento se pueden ver sin sesión
       {
         path: 'eventos',
         title: 'Eventos · Evently',
-        canActivate: [authGuard],
         loadComponent: () => import('./pages/event-board/event-board').then((m) => m.EventBoardComponent),
       },
       {
@@ -38,6 +37,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/events/event-publish/event-publish').then((m) => m.EventPublishComponent),
       },
+      {
+        path: 'eventos/:id',
+        title: 'Evento · Evently',
+        loadComponent: () => import('./features/events/event-detail/event-detail').then((m) => m.EventDetailComponent),
+      },
+      {
+        path: 'eventos/:id/editar',
+        title: 'Editar evento · Evently',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/events/event-publish/event-publish').then((m) => m.EventPublishComponent),
+      },
+
+      // Requieren sesión
       {
         path: 'perfil',
         title: 'Mi perfil · Evently',

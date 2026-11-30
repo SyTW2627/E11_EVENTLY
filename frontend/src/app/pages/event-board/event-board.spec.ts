@@ -1,154 +1,151 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { EventBoardComponent, RespuestaEventos } from './event-board';
-import { ApiService } from '../../core/services/api';
+import { vi } from 'vitest';
+import { EventBoardComponent } from './event-board';
+import { EventosService } from '../../core/services/eventos';
+import { AuthService } from '../../core/services/auth';
+import { ToastService } from '../../core/services/toast';
+import { RespuestaEventos } from '../../core/models';
+import { eventoDePrueba, inscritos } from '../../../testing/datos-prueba';
 
 describe('EventBoardComponent', () => {
-  let component: EventBoardComponent;
   let fixture: ComponentFixture<EventBoardComponent>;
-  let apiServiceMock: {
-    get: ReturnType<typeof vi.fn>;
-    post: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
-  };
+  let component: EventBoardComponent;
+  let eventos: Record<string, ReturnType<typeof vi.fn>>;
+  let auth: { usuario: ReturnType<typeof signal>; estaAutenticado: ReturnType<typeof signal>; haySesionVigente: ReturnType<typeof vi.fn> };
+  let toast: Record<string, ReturnType<typeof vi.fn>>;
+  let router: Router;
+  let queryParams: Record<string, string>;
 
-  const mockRespuesta: RespuestaEventos = {
-    eventos: [
-      {
-        _id: '1',
-        titulo: 'Pachanga de Jueves',
-        disciplina: 'futbol',
-        nivel: 'intermedio',
-        ubicacion: { instalacion: 'Pabellón ULL', zona: 'La Laguna' },
-        fechaInicio: '2026-11-26T18:00:00.000Z',
-        fechaFin: '2026-11-26T19:00:00.000Z',
-        aforoMin: 6,
-        aforoMax: 14,
-        estado: 'activo',
-        inscritos: [],
-        organizador: { _id: 'org', nombre: 'Organizador' },
-        plazasLibres: 0,
-        completo: false,
-        finalizado: false
-      },
-      {
-        _id: '2',
-        titulo: 'Torneo rápido Pádel',
-        disciplina: 'padel',
-        nivel: 'avanzado',
-        ubicacion: { instalacion: 'Cancha Las Mantecas', zona: 'La Laguna' },
-        fechaInicio: '2026-11-27T10:00:00.000Z',
-        fechaFin: '2026-11-27T11:30:00.000Z',
-        aforoMin: 4,
-        aforoMax: 4,
-        estado: 'activo',
-        inscritos: [],
-        organizador: { _id: 'org', nombre: 'Organizador' },
-        plazasLibres: 0,
-        completo: false,
-        finalizado: false
-      }
-    ],
-    paginacion: { total: 2, pagina: 1, limite: 10, totalPaginas: 1 }
-  };
+  const respuesta = (lista = [eventoDePrueba(), eventoDePrueba({ _id: 'e2', titulo: 'Torneo Pádel', disciplina: 'padel' })], pagina = 1, totalPaginas = 1): RespuestaEventos => ({
+    eventos: lista,
+    paginacion: { total: lista.length * totalPaginas, pagina, limite: 12, totalPaginas },
+  });
 
-  beforeEach(async () => {
-    apiServiceMock = {
-      get: vi.fn().mockReturnValue(of(mockRespuesta)),
-      post: vi.fn(),
-      delete: vi.fn()
-    };
-
+  async function crear() {
     await TestBed.configureTestingModule({
       imports: [EventBoardComponent],
-      providers: [{ provide: ApiService, useValue: apiServiceMock }]
+      providers: [
+        provideRouter([]),
+        { provide: EventosService, useValue: eventos },
+        { provide: AuthService, useValue: auth },
+        { provide: ToastService, useValue: toast },
+        { provide: ActivatedRoute, useValue: { snapshot: { get queryParamMap() { return convertToParamMap(queryParams); } } } },
+      ],
     }).compileComponents();
-
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(EventBoardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
-  it('debe crearse correctamente', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('debe enviar los filtros seleccionados como parámetros a la API al ejecutar aplicarFiltros()', () => {
-    component.filtros = {
-      zona: 'La Laguna',
-      disciplina: 'voley-playa',
-      fecha: '2026-11-26'
+  beforeEach(() => {
+    queryParams = {};
+    eventos = {
+      listar: vi.fn().mockReturnValue(of(respuesta())),
+      inscribirse: vi.fn(),
+      darseDeBaja: vi.fn(),
+      obtener: vi.fn().mockReturnValue(of({ evento: eventoDePrueba() })),
     };
+    auth = { usuario: signal({ _id: 'yo', nombre: 'Yo' }), estaAutenticado: signal(true), haySesionVigente: vi.fn().mockReturnValue(true) };
+    toast = { exito: vi.fn(), error: vi.fn(), info: vi.fn() };
+  });
 
+  const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+  it('carga y pinta los eventos de la API con el total', async () => {
+    await crear();
+    expect(eventos['listar']).toHaveBeenCalledWith(expect.any(Object), 1, 12);
+    expect(fixture.nativeElement.querySelectorAll('app-event-card').length).toBe(2);
+    expect(texto()).toContain('2 eventos encontrados');
+  });
+
+  it('lee los filtros de la URL al entrar', async () => {
+    queryParams = { disciplina: 'padel', q: 'torneo' };
+    await crear();
+    expect(eventos['listar']).toHaveBeenCalledWith(expect.objectContaining({ disciplina: 'padel', q: 'torneo' }), 1, 12);
+  });
+
+  it('aplica los filtros, los guarda en la URL y vuelve a pedir la primera página', async () => {
+    await crear();
+    component.filtros = { ...component.filtros, zona: 'La Laguna', nivel: 'avanzado' };
     component.aplicarFiltros();
-
-    expect(apiServiceMock.get).toHaveBeenCalledWith('events', {
-      zona: 'La Laguna',
-      disciplina: 'voley-playa',
-      fecha: '2026-11-26'
-    });
+    expect(router.navigate).toHaveBeenCalledWith([], expect.objectContaining({
+      queryParams: expect.objectContaining({ zona: 'La Laguna', nivel: 'avanzado', q: null }),
+    }));
+    expect(eventos['listar']).toHaveBeenLastCalledWith(expect.objectContaining({ zona: 'La Laguna', nivel: 'avanzado' }), 1, 12);
   });
 
-  it('debe renderizar dinámicamente las tarjetas de eventos (app-event-card) recibidas de la API', () => {
-    const tarjetasRenderizadas = fixture.nativeElement.querySelectorAll('app-event-card');
-    expect(apiServiceMock.get).toHaveBeenCalledWith('events', {});
-    expect(tarjetasRenderizadas.length).toBe(2);
-    expect(component.isLoading()).toBe(false);
+  it('muestra un estado vacío con acción para quitar filtros', async () => {
+    eventos['listar'].mockReturnValue(of(respuesta([])));
+    queryParams = { zona: 'Nada' };
+    await crear();
+    expect(texto()).toContain('Ningún evento coincide con tu búsqueda');
+    expect(texto()).toContain('Quitar filtros');
   });
 
-  it('debe mostrar el estado vacío si la API devuelve una lista sin eventos', () => {
-    apiServiceMock.get.mockReturnValue(
-      of({ eventos: [], paginacion: { total: 0, pagina: 1, limite: 10, totalPaginas: 0 } })
-    );
-    component.cargarEventos();
+  it('muestra el error y permite reintentar', async () => {
+    eventos['listar'].mockReturnValue(throwError(() => ({ status: 0, mensaje: 'No se puede conectar con el servidor.' })));
+    await crear();
+    expect(texto()).toContain('No se puede conectar con el servidor.');
+
+    eventos['listar'].mockReturnValue(of(respuesta()));
+    (fixture.nativeElement.querySelector('[role="alert"] button') as HTMLButtonElement).click();
     fixture.detectChanges();
-
-    const tarjetas = fixture.nativeElement.querySelectorAll('app-event-card');
-    expect(tarjetas.length).toBe(0);
-    expect(fixture.nativeElement.textContent).toContain('No hay eventos disponibles');
+    expect(component.errorMensaje()).toBe('');
+    expect(component.eventos().length).toBe(2);
   });
 
-  it('debe mostrar el mensaje de error si la petición a la API falla', () => {
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    apiServiceMock.get.mockReturnValue(throwError(() => new Error('Error de red')));
-    component.cargarEventos();
-    fixture.detectChanges();
+  it('carga más eventos sin duplicar los que ya tiene', async () => {
+    eventos['listar'].mockReturnValue(of(respuesta(undefined, 1, 2)));
+    await crear();
+    expect(component.hayMas()).toBe(true);
 
-    expect(component.errorMensaje()).toContain('No se pudieron cargar los eventos');
-    expect(component.isLoading()).toBe(false);
-    expect(fixture.nativeElement.textContent).toContain('Reintentar');
-    consoleSpy.mockRestore();
+    eventos['listar'].mockReturnValue(of(respuesta([eventoDePrueba(), eventoDePrueba({ _id: 'e3' })], 2, 2)));
+    component.cargarMas();
+    expect(eventos['listar']).toHaveBeenLastCalledWith(expect.any(Object), 2, 12);
+    expect(component.eventos().map((e) => e._id)).toEqual(['e1', 'e2', 'e3']);
+    expect(component.hayMas()).toBe(false);
   });
 
-  it('debe llamar a POST events/:id/inscripcion y actualizar el evento al inscribirse', () => {
-    const eventoActualizado = {
-      ...mockRespuesta.eventos[0],
-      inscritos: [{ usuario: { _id: 'u1', nombre: 'Yoel' }, fechaInscripcion: '2026-11-23T20:00:00.000Z' }]
-    };
-    apiServiceMock.post.mockReturnValue(
-      of({ mensaje: 'Inscripción realizada correctamente', evento: eventoActualizado })
-    );
+  it('inscribirse actualiza el evento con la respuesta y avisa', async () => {
+    await crear();
+    const actualizado = eventoDePrueba({ inscritos: inscritos(1, ['yo']) });
+    eventos['inscribirse'].mockReturnValue(of({ mensaje: 'Inscripción realizada correctamente', evento: actualizado }));
 
-    component.inscribirse('1');
+    component.inscribirse('e1');
 
-    expect(apiServiceMock.post).toHaveBeenCalledWith('events/1/inscripcion', {});
-    expect(component.eventos()[0].inscritos.length).toBe(1);
-    expect(component.eventosInscritos()['1']).toBe(true);
-    expect(component.feedbackMensaje()?.tipo).toBe('exito');
+    expect(component.eventos()[0].inscritos).toHaveLength(2);
+    expect(toast['exito']).toHaveBeenCalledWith('Inscripción realizada correctamente');
+    expect(component.procesandoEventoId()).toBeNull();
   });
 
-  it('debe llamar a DELETE events/:id/inscripcion y actualizar el evento al darse de baja', () => {
-    const eventoActualizado = { ...mockRespuesta.eventos[0], inscritos: [] };
-    apiServiceMock.delete.mockReturnValue(
-      of({ mensaje: 'Baja realizada correctamente', evento: eventoActualizado })
-    );
+  it('si la inscripción falla (por ejemplo, evento completo) avisa y refresca el evento', async () => {
+    await crear();
+    eventos['inscribirse'].mockReturnValue(throwError(() => ({ status: 409, mensaje: 'El evento está completo: no quedan plazas libres' })));
 
-    component.darseDeBaja('1');
+    component.inscribirse('e1');
 
-    expect(apiServiceMock.delete).toHaveBeenCalledWith('events/1/inscripcion');
-    expect(component.eventos()[0].inscritos.length).toBe(0);
-    expect(component.eventosInscritos()['1']).toBe(false);
-    expect(component.feedbackMensaje()?.tipo).toBe('exito');
+    expect(toast['error']).toHaveBeenCalledWith('El evento está completo: no quedan plazas libres');
+    expect(eventos['obtener']).toHaveBeenCalledWith('e1');
+  });
+
+  it('sin sesión, apuntarse lleva al login y vuelve al evento después', async () => {
+    auth.haySesionVigente.mockReturnValue(false);
+    await crear();
+    component.inscribirse('e1');
+    expect(eventos['inscribirse']).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { redirect: '/eventos/e1' } });
+  });
+
+  it('darse de baja actualiza el evento', async () => {
+    await crear();
+    eventos['darseDeBaja'].mockReturnValue(of({ mensaje: 'Baja realizada correctamente', evento: eventoDePrueba({ titulo: 'Actualizado' }) }));
+    component.darseDeBaja('e1');
+    expect(component.eventos()[0].titulo).toBe('Actualizado');
+    expect(toast['exito']).toHaveBeenCalledWith('Baja realizada correctamente');
   });
 });

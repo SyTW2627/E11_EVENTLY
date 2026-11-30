@@ -76,3 +76,31 @@
   --foco-contorno: 3px solid var(--color-marca);
   --foco-separacion: 2px;
 }
+
+/* ---------- Ampliación (sistema de diseño ligero) ---------- */
+:root {
+  /* Aviso (casi lleno) e información: contraste AA sobre su fondo */
+  --color-aviso-barra: #b45309;
+  --color-aviso-texto: #8a3c04;
+  --color-aviso-fondo: #fdf0dc;
+  --color-info-texto: #1d4e89;
+  --color-info-fondo: #e3eefb;
+  --color-neutro-texto: #3f4b44;
+  --color-neutro-fondo: #eceff0;
+
+  /* Peligro (acciones destructivas) */
+  --color-peligro: #b42323;
+  --color-peligro-hover: #8f1b1b;
+
+  /* Sombras */
+  --sombra-1: 0 1px 2px rgb(20 32 26 / 0.06);
+  --sombra-2: 0 8px 24px rgb(20 32 26 / 0.1);
+  --sombra-3: 0 24px 60px rgb(20 32 26 / 0.18);
+
+  /* Movimiento */
+  --transicion-rapida: 160ms ease;
+
+  /* Anchos de página */
+  --ancho-pagina: 1200px;
+  --ancho-pagina-estrecha: 860px;
+}
