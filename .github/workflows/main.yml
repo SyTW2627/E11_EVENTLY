@@ -108,6 +108,60 @@ jobs:
         working-directory: backend
         run: npm ci --no-audit --no-fund
 
+  tests-e2e:
+    name: Tests End-to-End (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Instalar dependencias de la raíz
+        run: npm ci --no-audit --no-fund
+
+      - name: Instalar dependencias del backend
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Instalar dependencias del frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Instalar navegador Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar tests End-to-End
+        env:
+          PORT: '3000'
+          NODE_ENV: test
+          MONGO_HOST: '127.0.0.1'
+          MONGO_PORT: '27017'
+          MONGO_DB_NAME: 'e11_encuentros'
+          MONGO_URI: 'mongodb://127.0.0.1:27017/e11_encuentros'
+          JWT_SECRET: 'secreto-temporal-ci-e2e'
+        run: npm run test:e2e
       # Jest + Supertest con los servicios simulados: no necesita MongoDB ni secretos.
       - name: Ejecutar tests unitarios
         working-directory: backend
