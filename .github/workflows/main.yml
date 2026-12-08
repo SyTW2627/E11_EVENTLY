@@ -1,26 +1,21 @@
 # Integración continua del proyecto Evently (Grupo E11).
-# Cada job se ejecuta en un runner limpio de GitHub y no necesita secretos.
 name: CI
 
 on:
   pull_request:
-    # feature/** permite que también se compruebe un PR encadenado contra otra rama de tarea
     branches: [develop, main, 'feature/**']
   push:
     branches: [develop, main]
   workflow_dispatch:
 
-# Mínimo privilegio: el token del workflow solo puede leer el repositorio
 permissions:
   contents: read
 
-# Una sola ejecución por PR o rama; en los PR se cancela la anterior si llega un commit nuevo
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Coincide con engines.node del backend (>=24)
   NODE_VERSION: '24'
 
 jobs:
@@ -44,7 +39,6 @@ jobs:
             backend/package-lock.json
             frontend/package-lock.json
 
-      # La raíz solo contiene Playwright (tests E2E); se instala para comprobar su lockfile
       - name: Instalar dependencias de la raíz
         run: npm ci --no-audit --no-fund
 
@@ -81,11 +75,21 @@ jobs:
         working-directory: frontend
         run: npm ci --no-audit --no-fund
 
-      # Vitest con jsdom (builder @angular/build:unit-test): no necesita navegador.
-      # El reporter github-actions añade el resumen al job y anota los fallos en el PR.
-      - name: Ejecutar tests unitarios
+      - name: Instalar proveedor de cobertura para Vitest
         working-directory: frontend
-        run: npx ng test --watch=false --reporters=default --reporters=github-actions
+        run: npm install --no-save @vitest/coverage-v8@4.0.8
+
+      - name: Ejecutar tests unitarios con cobertura
+        working-directory: frontend
+        run: npx ng test --watch=false --coverage --coverage-reporters=lcov --coverage-reporters=text --reporters=default --reporters=github-actions
+
+      - name: Subir cobertura del frontend a Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: ./frontend/coverage
+          flags: frontend
+          fail_ci_if_error: false
 
   tests-backend:
     name: Tests unitarios (backend)
@@ -107,6 +111,18 @@ jobs:
       - name: Instalar dependencias del backend
         working-directory: backend
         run: npm ci --no-audit --no-fund
+
+      - name: Ejecutar tests unitarios con cobertura
+        working-directory: backend
+        run: npm run test:ci -- --coverage --coverageReporters=lcov --coverageReporters=text
+
+      - name: Subir cobertura del backend a Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./backend/coverage/lcov.info
+          flags: backend
+          fail_ci_if_error: false
 
   tests-e2e:
     name: Tests End-to-End (Playwright)
@@ -162,7 +178,3 @@ jobs:
           MONGO_URI: 'mongodb://127.0.0.1:27017/e11_encuentros'
           JWT_SECRET: 'secreto-temporal-ci-e2e'
         run: npm run test:e2e
-      # Jest + Supertest con los servicios simulados: no necesita MongoDB ni secretos.
-      - name: Ejecutar tests unitarios
-        working-directory: backend
-        run: npm run test:ci
