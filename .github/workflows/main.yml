@@ -81,7 +81,7 @@ jobs:
 
       - name: Ejecutar tests unitarios con cobertura
         working-directory: frontend
-        run: npx ng test --watch=false --code-coverage --reporters=default --reporters=github-actions
+        run: npx ng test --watch=false --coverage --coverage-reporters=lcov --coverage-reporters=text --reporters=default --reporters=github-actions
 
       - name: Subir cobertura del frontend a Codecov
         uses: codecov/codecov-action@v5
