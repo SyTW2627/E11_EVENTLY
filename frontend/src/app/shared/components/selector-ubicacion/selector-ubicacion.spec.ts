@@ -61,6 +61,19 @@ describe('SelectorUbicacionComponent', () => {
     expect(estado()).toBe('1 resultado. Elige uno para colocar el pin.');
   });
 
+  it('tras buscar con Enter y elegir un resultado, el debounce pendiente no vuelve a abrir la lista', async () => {
+    vi.useFakeTimers();
+    await crear();
+    escribir('buscar-direccion', 'Juan Ríos');
+    campo('buscar-direccion').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    fixture.detectChanges();
+    raiz().querySelector<HTMLButtonElement>('.selector-ubicacion__resultado')!.click();
+    vi.advanceTimersByTime(ESPERA_BUSQUEDA_MS * 2);
+    fixture.detectChanges();
+    expect(buscar).toHaveBeenCalledTimes(1);
+    expect(raiz().querySelector('.selector-ubicacion__resultado')).toBeNull();
+  });
+
   it('no busca con menos de 3 caracteres', async () => {
     vi.useFakeTimers();
     await crear();

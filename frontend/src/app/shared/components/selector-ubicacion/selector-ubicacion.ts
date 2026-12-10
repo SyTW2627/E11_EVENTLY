@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, debounceTime, distinctUntilChanged, filter, map, of, switchMap, tap } from 'rxjs';
+import { Subject, catchError, debounceTime, filter, map, of, switchMap, tap } from 'rxjs';
 import { GeocodificacionService } from '../../../core/services/geocodificacion';
 import { ResultadoGeocodificacion, mensajeDeError } from '../../../core/models';
 import { LatLng, latitudValida, longitudValida, redondear } from '../../../core/utils/geo.utils';
@@ -43,6 +43,8 @@ export class SelectorUbicacionComponent {
   readonly errorManual = signal('');
 
   private consultas = new Subject<string>();
+  // Última consulta lanzada (con debounce o al momento): el debounce no la repite
+  private ultimaBuscada = '';
 
   readonly marcadores = computed<MarcadorMapa[]>(() => {
     const punto = this.valor();
@@ -82,11 +84,13 @@ export class SelectorUbicacionComponent {
       .pipe(
         map((texto) => texto.trim()),
         debounceTime(ESPERA_BUSQUEDA_MS),
-        distinctUntilChanged(),
         tap((texto) => {
-          if (texto.length < LONGITUD_MIN_BUSQUEDA) this.limpiarResultados();
+          if (texto.length < LONGITUD_MIN_BUSQUEDA) {
+            this.ultimaBuscada = '';
+            this.limpiarResultados();
+          }
         }),
-        filter((texto) => texto.length >= LONGITUD_MIN_BUSQUEDA),
+        filter((texto) => texto.length >= LONGITUD_MIN_BUSQUEDA && texto !== this.ultimaBuscada),
         switchMap((texto) => this.buscar$(texto)),
         takeUntilDestroyed(inject(DestroyRef))
       )
@@ -153,6 +157,7 @@ export class SelectorUbicacionComponent {
   }
 
   private buscar$(texto: string) {
+    this.ultimaBuscada = texto;
     this.estado.set('buscando');
     this.mensajeError.set('');
     return this.geocodificacion.buscar(texto).pipe(

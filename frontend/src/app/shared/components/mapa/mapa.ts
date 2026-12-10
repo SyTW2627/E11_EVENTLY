@@ -22,6 +22,9 @@ export const URL_TESELAS = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const ATRIBUCION_OSM =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Colaboradores de OpenStreetMap</a>';
 
+// A partir de este zoom se considera que el usuario está afinando la posición del pin
+const ZOOM_AJUSTE = 14;
+
 export interface MarcadorMapa {
   id: string;
   lat: number;
@@ -174,8 +177,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     }
     if (lista.length === 1) {
       const punto = L.latLng(lista[0].lat, lista[0].lng);
-      // Al mover el pin en el formulario no se cambia el zoom: solo se desplaza si se sale de la vista
-      if (this.editable() && !this.pintadoInicial) {
+      // En el formulario: si el mapa ya está cerca (el usuario está ajustando el pin) no se cambia el
+      // zoom y solo se desplaza si el punto se sale de la vista; si está lejos, se acerca al punto.
+      if (this.editable() && !this.pintadoInicial && mapa.getZoom() >= ZOOM_AJUSTE) {
         if (!mapa.getBounds().contains(punto)) mapa.panTo(punto);
         return;
       }

@@ -19,7 +19,7 @@
   </div>
 
   @if (sugerencia().length >= 3 && !busqueda()) {
-    <button type="button" class="btn btn--fantasma btn--pequeno selector-ubicacion__sugerencia" (click)="usarSugerencia()">
+    <button type="button" class="btn btn--fantasma btn--pequeno selector-ubicacion__accion" (click)="usarSugerencia()">
       <app-icon name="buscar" [size]="16" />Buscar «{{ sugerencia() }}»
     </button>
   }
@@ -58,7 +58,7 @@
   <span id="coordenadas-error" class="campo__error">{{ errorManual() }}</span>
 
   @if (valor()) {
-    <button type="button" class="btn btn--fantasma btn--pequeno" (click)="quitar()">
+    <button type="button" class="btn btn--fantasma btn--pequeno selector-ubicacion__accion" (click)="quitar()">
       <app-icon name="cerrar" [size]="16" />Quitar la ubicación del mapa
     </button>
   }
