@@ -19,6 +19,8 @@ import { esOrganizador } from '../../../core/utils/evento.utils';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { IlustracionComponent } from '../../../shared/components/ilustracion/ilustracion';
 import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
+import { SelectorUbicacionComponent } from '../../../shared/components/selector-ubicacion/selector-ubicacion';
+import { LatLng, latLngDe, puntoDesde } from '../../../core/utils/geo.utils';
 
 const dosDigitos = (n: number) => String(n).padStart(2, '0');
 const fechaLocal = (d: Date) => `${d.getFullYear()}-${dosDigitos(d.getMonth() + 1)}-${dosDigitos(d.getDate())}`;
@@ -68,7 +70,7 @@ export function validarEvento(form: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-event-publish',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent, IlustracionComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, IlustracionComponent, SelectorUbicacionComponent],
   templateUrl: './event-publish.html',
   styleUrls: ['./event-publish.scss']
 })
@@ -93,6 +95,9 @@ export class EventPublishComponent {
   readonly errorCarga = signal('');
   readonly errorEnvio = signal('');
   readonly inscritosActuales = signal(1);
+  // Punto en el mapa (opcional). En edición, quitarlo envía coordenadas: null.
+  readonly coordenadas = signal<LatLng | null>(null);
+  private teniaCoordenadas = false;
 
   // Icono y color del deporte elegido (genérico mientras no se elija ninguno)
   iconoDeporteSeleccionado() {
@@ -101,6 +106,12 @@ export class EventPublishComponent {
 
   claseDeporteSeleccionado() {
     return claseDeporte(this.publishForm.controls.disciplina.value);
+  }
+
+  // Texto que el selector de ubicación propone buscar
+  sugerenciaUbicacion(): string {
+    const { instalacion, zona } = this.publishForm.getRawValue();
+    return [instalacion.trim(), zona.trim()].filter(Boolean).join(', ');
   }
 
   // Aviso bajo la hora de fin cuando el evento acaba pasada la medianoche
@@ -173,6 +184,8 @@ export class EventPublishComponent {
     const inicio = new Date(evento.fechaInicio);
     const fin = new Date(evento.fechaFin);
     this.inscritosActuales.set(evento.inscritos.length);
+    this.coordenadas.set(latLngDe(evento));
+    this.teniaCoordenadas = !!this.coordenadas();
     this.title.setTitle(`Editar ${evento.titulo} · Evently`);
     this.publishForm.reset({
       titulo: evento.titulo,
@@ -205,12 +218,17 @@ export class EventPublishComponent {
     if (this.enviando()) return;
 
     const v = this.publishForm.getRawValue();
+    const punto = this.coordenadas();
     const datos: DatosEvento = {
       titulo: v.titulo.trim(),
       descripcion: v.descripcion.trim(),
       disciplina: v.disciplina as Disciplina,
       nivel: v.nivel,
-      ubicacion: { instalacion: v.instalacion.trim(), zona: v.zona.trim() },
+      ubicacion: {
+        instalacion: v.instalacion.trim(),
+        zona: v.zona.trim(),
+        ...(punto ? { coordenadas: puntoDesde(punto.lat, punto.lng) } : this.teniaCoordenadas ? { coordenadas: null } : {}),
+      },
       fechaInicio: combinarFechaHora(v.fecha, v.horaInicio)!.toISOString(),
       fechaFin: calcularFin(v.fecha, v.horaInicio, v.horaFin)!.toISOString(),
       aforoMin: v.aforoMin,
@@ -241,6 +259,7 @@ export class EventPublishComponent {
     const equivalencias: Record<string, string> = {
       'ubicacion.instalacion': 'instalacion',
       'ubicacion.zona': 'zona',
+      'ubicacion.coordenadas': 'instalacion',
       ubicacion: 'instalacion',
       fechaInicio: 'fecha',
       fechaFin: 'horaFin',

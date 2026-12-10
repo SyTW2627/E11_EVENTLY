@@ -1,0 +1,65 @@
+<fieldset class="selector-ubicacion">
+  <legend class="campo__etiqueta">Ubicación en el mapa <span class="selector-ubicacion__opcional">(opcional)</span></legend>
+  <p id="ubicacion-ayuda" class="campo__ayuda">
+    Busca la dirección o haz clic en el mapa para colocar el pin; puedes arrastrarlo para ajustarlo.
+  </p>
+
+  <div class="selector-ubicacion__busqueda">
+    <div class="campo selector-ubicacion__campo">
+      <label for="buscar-direccion" class="campo__etiqueta">Buscar dirección o lugar</label>
+      <div class="campo-con-icono">
+        <app-icon name="buscar" [size]="20" />
+        <input id="buscar-direccion" type="search" class="campo__control" autocomplete="off" maxlength="200"
+          placeholder="Ej. Pabellón Juan Ríos Tejera, La Laguna" [value]="busqueda()"
+          (input)="alEscribir($any($event.target).value)" (keydown.enter)="buscarYa($event)"
+          aria-describedby="ubicacion-ayuda ubicacion-estado">
+      </div>
+    </div>
+    <button type="button" class="btn btn--secundario" (click)="buscarYa()" [disabled]="estado() === 'buscando'">Buscar</button>
+  </div>
+
+  @if (sugerencia().length >= 3 && !busqueda()) {
+    <button type="button" class="btn btn--fantasma btn--pequeno selector-ubicacion__sugerencia" (click)="usarSugerencia()">
+      <app-icon name="buscar" [size]="16" />Buscar «{{ sugerencia() }}»
+    </button>
+  }
+
+  <p id="ubicacion-estado" class="selector-ubicacion__estado" [class.selector-ubicacion__estado--error]="estado() === 'error'" role="status">{{ mensajeEstado() }}</p>
+
+  @if (resultados().length > 0) {
+    <ul class="selector-ubicacion__resultados" aria-label="Resultados de la búsqueda">
+      @for (resultado of resultados(); track $index) {
+        <li>
+          <button type="button" class="selector-ubicacion__resultado" (click)="elegir(resultado)">
+            <app-icon name="ubicacion" [size]="16" /><span>{{ resultado.nombre }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <app-mapa [editable]="true" [marcadores]="marcadores()" etiqueta="Mapa para situar el evento. Haz clic para colocar el pin."
+    (posicion)="fijar($event)" />
+
+  <div class="campo-fila selector-ubicacion__coordenadas">
+    <div class="campo">
+      <label for="latitud" class="campo__etiqueta">Latitud</label>
+      <input id="latitud" type="text" inputmode="decimal" class="campo__control" placeholder="28.4636"
+        [value]="latTexto()" (input)="latTexto.set($any($event.target).value)" (change)="aplicarManual()"
+        [attr.aria-invalid]="!!errorManual()" aria-describedby="coordenadas-error">
+    </div>
+    <div class="campo">
+      <label for="longitud" class="campo__etiqueta">Longitud</label>
+      <input id="longitud" type="text" inputmode="decimal" class="campo__control" placeholder="-16.2518"
+        [value]="lngTexto()" (input)="lngTexto.set($any($event.target).value)" (change)="aplicarManual()"
+        [attr.aria-invalid]="!!errorManual()" aria-describedby="coordenadas-error">
+    </div>
+  </div>
+  <span id="coordenadas-error" class="campo__error">{{ errorManual() }}</span>
+
+  @if (valor()) {
+    <button type="button" class="btn btn--fantasma btn--pequeno" (click)="quitar()">
+      <app-icon name="cerrar" [size]="16" />Quitar la ubicación del mapa
+    </button>
+  }
+</fieldset>
