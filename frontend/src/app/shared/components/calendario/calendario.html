@@ -32,9 +32,10 @@
           <div role="gridcell" class="calendario__celda" [attr.data-dia]="dia.clave"
             [class.calendario__celda--fuera]="!dia.delMes" [class.calendario__celda--hoy]="dia.esHoy"
             [class.calendario__celda--seleccionada]="seleccionado() === dia.clave"
-            [attr.tabindex]="activo() === dia.clave ? 0 : -1" [attr.aria-label]="etiqueta(dia)"
+            [attr.tabindex]="activo() === dia.clave ? 0 : -1"
             [attr.aria-selected]="seleccionado() === dia.clave" [attr.aria-current]="dia.esHoy ? 'date' : null"
             (click)="seleccionar(dia)" (keydown)="alPulsarTecla($event, dia)" (focus)="activo.set(dia.clave)">
+            <span class="sr-only">{{ etiqueta(dia) }}</span>
             <span class="calendario__numero" aria-hidden="true">{{ dia.dia }}</span>
             @if (eventosDe(dia).length > 0) {
               <ul class="calendario__eventos" aria-hidden="true">

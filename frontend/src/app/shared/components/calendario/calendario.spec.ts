@@ -48,6 +48,7 @@ describe('CalendarComponent', () => {
     fixture.detectChanges();
     return ev;
   };
+  const nombre = (clave: string) => celda(clave).querySelector('.sr-only')!.textContent;
   const activa = () => raiz().querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')!.dataset['dia'];
   const boton = (nombre: string) =>
     Array.from(raiz().querySelectorAll<HTMLButtonElement>('button')).find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === nombre)!;
@@ -64,7 +65,7 @@ describe('CalendarComponent', () => {
     expect(celdas[0].getAttribute('data-dia')).toBe('2026-11-30');
     expect(celdas[0].classList).toContain('calendario__celda--fuera');
     expect(celda('2026-12-10').getAttribute('aria-current')).toBe('date');
-    expect(celda('2026-12-10').getAttribute('aria-label')).toBe('jueves, 10 de diciembre de 2026, hoy, sin eventos');
+    expect(nombre('2026-12-10')).toBe('jueves, 10 de diciembre de 2026, hoy, sin eventos');
     // Un único punto de tabulación: hoy
     expect(raiz().querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1);
     expect(activa()).toBe('2026-12-10');
@@ -79,7 +80,7 @@ describe('CalendarComponent', () => {
       evento('d', new Date(2026, 11, 20, 0, 30)),
     ]);
     const quince = celda('2026-12-15');
-    expect(quince.getAttribute('aria-label')).toBe('martes, 15 de diciembre de 2026, 3 eventos');
+    expect(nombre('2026-12-15')).toBe('martes, 15 de diciembre de 2026, 3 eventos');
     const etiquetas = quince.querySelectorAll('.calendario__evento');
     expect(etiquetas).toHaveLength(2);
     // Ordenados por hora: primero el de las 09:00 (inscrito), después el de las 18:00 (organizador)
