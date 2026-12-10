@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const eventosController = require('../controllers/eventos.controller');
+const chatController = require('../controllers/chat.controller');
 const { verificarToken, autenticacionOpcional } = require('../middlewares/autenticacion');
 
 // Lectura pública: el tablón y el detalle se pueden consultar sin sesión. Si se envía token,
@@ -28,5 +29,10 @@ router.post('/:id/inscripcion', verificarToken, eventosController.inscribirse);
 
 // DELETE: Darse de baja de un evento (SCRUM-85 y SCRUM-86)
 router.delete('/:id/inscripcion', verificarToken, eventosController.darseDeBaja);
+
+// Chat del evento: solo el organizador y los inscritos (lo comprueba el servicio del chat)
+router.get('/:id/mensajes', verificarToken, chatController.listar);
+router.post('/:id/mensajes', verificarToken, chatController.publicar);
+router.delete('/:id/mensajes/:mensajeId', verificarToken, chatController.borrar);
 
 module.exports = router;
