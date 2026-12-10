@@ -77,6 +77,21 @@
           </div>
         </dl>
 
+        @if (coordenadas()) {
+          <section class="ficha__seccion" aria-labelledby="titulo-ubicacion">
+            <h2 id="titulo-ubicacion" class="ficha__subtitulo">Ubicación</h2>
+            <app-mapa tamano="ficha" [marcadores]="marcadorFicha()" [etiqueta]="'Mapa de la ubicación: ' + ev.ubicacion.instalacion + ', ' + ev.ubicacion.zona" />
+            <div class="ficha__mapa-acciones">
+              <a class="btn btn--secundario" [href]="enlaceLlegar()" target="_blank" rel="noopener noreferrer">
+                <app-icon name="ruta" [size]="18" />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>
+              <a class="btn btn--fantasma" [href]="enlaceOsm()" target="_blank" rel="noopener noreferrer">
+                <app-icon name="enlace-externo" [size]="18" />Ver en OpenStreetMap<span class="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>
+            </div>
+          </section>
+        }
+
         @if (ev.descripcion) {
           <section class="ficha__seccion" aria-labelledby="titulo-descripcion">
             <h2 id="titulo-descripcion" class="ficha__subtitulo">Descripción</h2>

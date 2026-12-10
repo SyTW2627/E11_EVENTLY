@@ -19,13 +19,15 @@ import {
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { IlustracionComponent } from '../../../shared/components/ilustracion/ilustracion';
+import { MapaComponent, MarcadorMapa } from '../../../shared/components/mapa/mapa';
+import { enlaceComoLlegar, enlaceOpenStreetMap, latLngDe } from '../../../core/utils/geo.utils';
 import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
 import { ICONO_ESTADO } from '../../../shared/icons/estados';
 
 // Ficha de un evento: datos completos, ocupación, participantes y acciones según el usuario.
 @Component({
   selector: 'app-event-detail',
-  imports: [DatePipe, RouterLink, ConfirmDialogComponent, IconComponent, IlustracionComponent],
+  imports: [DatePipe, RouterLink, ConfirmDialogComponent, IconComponent, IlustracionComponent, MapaComponent],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',
 })
@@ -59,6 +61,16 @@ export class EventDetailComponent {
   readonly claseDeporte = computed(() => claseDeporte(this.evento()?.disciplina ?? ''));
   readonly iconoEstado = computed(() => ICONO_ESTADO[this.estado()]);
   readonly nivel = computed(() => nombreNivel(this.evento()?.nivel ?? ''));
+  // Ubicación en el mapa: solo si el evento tiene coordenadas (los antiguos muestran solo la dirección)
+  readonly coordenadas = computed(() => latLngDe(this.evento()));
+  readonly marcadorFicha = computed<MarcadorMapa[]>(() => {
+    const ev = this.evento();
+    const punto = this.coordenadas();
+    if (!ev || !punto) return [];
+    return [{ id: ev._id, ...punto, disciplina: ev.disciplina, titulo: `${ev.ubicacion.instalacion}, ${ev.ubicacion.zona}` }];
+  });
+  readonly enlaceLlegar = computed(() => (this.coordenadas() ? enlaceComoLlegar(this.coordenadas()!) : ''));
+  readonly enlaceOsm = computed(() => (this.coordenadas() ? enlaceOpenStreetMap(this.coordenadas()!) : ''));
   readonly editable = computed(() => this.organizo() && this.estado() !== 'cancelado' && this.estado() !== 'finalizado');
 
   constructor() {
