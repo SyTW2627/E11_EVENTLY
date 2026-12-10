@@ -424,6 +424,22 @@ Componentes Angular compartidos: `<app-toasts>` (avisos, `ToastService`), `<app-
 - **Movimiento**: transiciones de 150 a 200 ms (`--transicion-rapida`, `--transicion-media`): elevación de tarjetas al pasar el ratón, desplazamiento de las flechas en los enlaces, entrada de avisos y diálogos. Todas se desactivan con `prefers-reduced-motion`.
 - **Responsive**: diseño desde 360px; sin desplazamiento horizontal; en móvil la navegación va en un menú desplegable y los filtros avanzados se pliegan.
 
+### 5.4 Mapas (Leaflet + OpenStreetMap)
+
+Componentes: `<app-mapa>` (`shared/components/mapa`) y `<app-selector-ubicacion>` (`shared/components/selector-ubicacion`). Estilos globales en `src/styles/mapa.scss` (Leaflet crea sus nodos fuera de los componentes).
+
+| Elemento | Regla |
+| --- | --- |
+| Contenedor | `.mapa` + `--normal` (300 px, formulario), `--ficha` (280 px) o `--grande` (tablón). `role="region"` con `aria-label` que describe lo que muestra |
+| Marcador | Pin SVG propio (`marcadores.ts`): fondo `--deporte-fondo`, borde e icono `--deporte-acento`. Nunca el icono por defecto de Leaflet. Enfocable, con `aria-label` y `title` |
+| Grupo | Círculo de marca con el número y texto oculto «N eventos en esta zona» |
+| Popup | Nodos DOM con `textContent` (nunca `innerHTML` con texto del usuario); enlace interno con `data-ruta` |
+| Controles | Zoom «Acercar» / «Alejar», 40 px, colores de los tokens; la rueda solo hace zoom con el mapa enfocado |
+| Atribución | Siempre visible: «© Colaboradores de OpenStreetMap» |
+| Alternativa | El mapa nunca es el único acceso: la lista del tablón, la dirección en la ficha y los campos de latitud y longitud en el formulario |
+
+Iconos nuevos: `mapa`, `lista`, `ruta` («Cómo llegar») y `enlace-externo`. Capturas en `docs/capturas/mapa/` (`node scripts/capturas-mapa.mjs`).
+
 ## 6. Identidad visual: logotipo, iconos y colores por deporte (diciembre 2026)
 
 ### 6.1 Logotipo
