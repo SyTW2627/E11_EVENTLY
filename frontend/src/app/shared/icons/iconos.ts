@@ -109,6 +109,9 @@ export const ICONOS = {
   'flecha-derecha': ['M5 12h14', 'M13 6l6 6-6 6'],
   'chevron-abajo': ['M6 9l6 6 6-6'],
   'chevron-arriba': ['M6 15l6-6 6 6'],
+  'chevron-izquierda': ['M15 6l-6 6 6 6'],
+  'chevron-derecha': ['M9 6l6 6-6 6'],
+  hoy: ['M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M3 10h18M8 3v4M16 3v4', circulo(12, 15, 2)],
 
   // ---------- Apariencia ----------
   sol: [circulo(12, 12, 4), 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'],
