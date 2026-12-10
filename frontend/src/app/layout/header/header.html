@@ -15,7 +15,7 @@
     <div class="cabecera__acciones">
       @if (isLoggedIn) {
         <a routerLink="/eventos/nuevo" class="btn btn--primario btn--pequeno solo-escritorio"><app-icon name="anadir" [size]="18" />Publicar evento</a>
-        <a routerLink="/perfil" class="avatar" [attr.aria-label]="'Mi perfil (' + (usuario()?.nombre ?? '') + ')'">{{ iniciales() }}</a>
+        <a routerLink="/perfil" class="avatar" [attr.aria-label]="iniciales() + ' · Mi perfil (' + (usuario()?.nombre ?? '') + ')'">{{ iniciales() }}</a>
         <button type="button" (click)="logout()" class="btn btn--fantasma btn--pequeno solo-escritorio"><app-icon name="salir" [size]="18" />Salir</button>
       } @else {
         <a routerLink="/login" class="btn btn--fantasma btn--pequeno solo-escritorio">Iniciar sesión</a>
