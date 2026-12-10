@@ -21,13 +21,14 @@ import { claseDeporte, iconoDeporte } from '../../../shared/icons/deportes';
 import { ICONO_ESTADO } from '../../../shared/icons/estados';
 import { NombreIcono } from '../../../shared/icons/iconos';
 import { PreferenciaTema, TemaService } from '../../../core/services/tema';
+import { MiCalendarioComponent } from '../mi-calendario/mi-calendario';
 
 type Pestana = 'organizados' | 'inscripciones';
 
 // Perfil del usuario de la sesión: datos editables y sus eventos (organizados e inscripciones).
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, IconComponent, IlustracionComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, IconComponent, IlustracionComponent, MiCalendarioComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.scss'
 })
