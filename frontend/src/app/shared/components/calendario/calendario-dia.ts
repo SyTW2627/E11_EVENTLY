@@ -22,8 +22,8 @@ import { IconComponent } from '../icon/icon';
               <div class="dia__info">
                 <a class="dia__enlace" [routerLink]="['/eventos', ev._id]">{{ ev.titulo }}</a>
                 <span class="dia__meta">
-                  <app-icon name="reloj" [size]="14" /><time [attr.datetime]="ev.fechaInicio">{{ hora(ev.fechaInicio) }}</time>–{{ hora(ev.fechaFin) }}
-                  · <app-icon name="ubicacion" [size]="14" />{{ ev.ubicacion.instalacion }}, {{ ev.ubicacion.zona }}
+                  <span class="dia__dato"><app-icon name="reloj" [size]="14" /><span><time [attr.datetime]="ev.fechaInicio">{{ hora(ev.fechaInicio) }}</time>–{{ hora(ev.fechaFin) }}</span></span>
+                  <span class="dia__dato"><app-icon name="ubicacion" [size]="14" /><span>{{ ev.ubicacion.instalacion }}, {{ ev.ubicacion.zona }}</span></span>
                 </span>
               </div>
               @if (ev.rol === 'organizador') {
@@ -52,7 +52,9 @@ import { IconComponent } from '../icon/icon';
     .dia__info { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 2px; }
     .dia__enlace { font-weight: var(--peso-extranegrita); color: var(--color-texto); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
     .dia__enlace:hover { color: var(--color-marca); }
-    .dia__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: var(--texto-secundario); color: var(--color-texto-secundario); }
+    .dia__meta { display: flex; flex-wrap: wrap; gap: 2px var(--espacio-3); font-size: var(--texto-secundario); color: var(--color-texto-secundario); }
+    .dia__dato { display: inline-flex; align-items: flex-start; gap: 4px; }
+    .dia__dato app-icon { margin-top: 3px; flex-shrink: 0; }
   `,
 })
 export class CalendarioDiaComponent {
