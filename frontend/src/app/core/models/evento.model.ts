@@ -14,9 +14,17 @@ export interface Comentario {
   fecha: string;
 }
 
+// Punto GeoJSON: las coordenadas van en orden [longitud, latitud].
+export interface PuntoGeo {
+  type: 'Point';
+  coordinates: [number, number];
+}
+
 export interface Ubicacion {
   instalacion: string;
   zona: string;
+  // Opcional: los eventos publicados antes del mapa no tienen coordenadas
+  coordenadas?: PuntoGeo;
 }
 
 export interface Evento {
@@ -78,9 +86,22 @@ export interface DatosEvento {
   descripcion?: string;
   disciplina: Disciplina;
   nivel: NivelEvento;
-  ubicacion: Ubicacion;
+  // En la edición, coordenadas: null quita la ubicación del mapa
+  ubicacion: Omit<Ubicacion, 'coordenadas'> & { coordenadas?: PuntoGeo | null };
   fechaInicio: string; // ISO 8601
   fechaFin: string; // ISO 8601
   aforoMin: number;
   aforoMax: number;
+}
+
+// Resultado de GET /api/geocode
+export interface ResultadoGeocodificacion {
+  nombre: string;
+  lat: number;
+  lng: number;
+}
+
+export interface RespuestaGeocodificacion {
+  resultados: ResultadoGeocodificacion[];
+  cache?: boolean;
 }
