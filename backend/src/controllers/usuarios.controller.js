@@ -25,4 +25,10 @@ async function misInscripciones(req, res) {
   res.status(200).json({ eventos });
 }
 
-module.exports = { perfil, editarPerfil, misEventos, misInscripciones };
+// GET /api/users/me/calendario?mes=YYYY-MM
+async function calendario(req, res) {
+  const resultado = await usuariosService.calendario(req.query.mes, req.usuario);
+  res.status(200).json(resultado);
+}
+
+module.exports = { perfil, editarPerfil, misEventos, misInscripciones, calendario };

@@ -18,4 +18,7 @@ router.get('/me/eventos', usuariosController.misEventos);
 // GET: eventos en los que está inscrito el usuario como participante
 router.get('/me/inscripciones', usuariosController.misInscripciones);
 
+// GET: eventos del usuario (organiza o inscrito, no cancelados) en la cuadrícula de un mes (?mes=YYYY-MM)
+router.get('/me/calendario', usuariosController.calendario);
+
 module.exports = router;
