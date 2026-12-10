@@ -21,7 +21,7 @@ const CAMPOS_EDITABLES = [
   'aforoMin',
   'aforoMax',
 ];
-const CAMPOS_UBICACION = ['instalacion', 'zona'];
+const CAMPOS_UBICACION = ['instalacion', 'zona', 'coordenadas'];
 
 // Datos públicos de un usuario que se muestran dentro de un evento.
 const CAMPOS_USUARIO_PUBLICOS = 'nombre';
@@ -31,6 +31,20 @@ const esObjetoPlano = (valor) =>
 
 // Escapa caracteres especiales para usar un texto de forma segura en una RegExp (SCRUM-84)
 const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Las coordenadas llegan como punto GeoJSON { type: 'Point', coordinates: [lng, lat] } o como null
+// para quitarlas. El rango de latitud y longitud lo valida el modelo; aquí solo la forma.
+function normalizarCoordenadas(valor) {
+  if (valor === null) return undefined;
+  const error = () =>
+    new ErrorApi(400, 'Los datos enviados no son válidos', {
+      'ubicacion.coordenadas':
+        "Las coordenadas deben ser un punto GeoJSON { type: 'Point', coordinates: [longitud, latitud] } o null",
+    });
+  if (!esObjetoPlano(valor) || !Array.isArray(valor.coordinates)) throw error();
+  if (valor.type !== undefined && valor.type !== 'Point') throw error();
+  return { type: 'Point', coordinates: valor.coordinates };
+}
 
 // Devuelve solo los campos permitidos presentes en el cuerpo de la petición.
 function filtrarCampos(cuerpo) {
@@ -50,6 +64,9 @@ function filtrarCampos(cuerpo) {
       const ubicacion = {};
       for (const subcampo of CAMPOS_UBICACION) {
         if (Object.hasOwn(cuerpo.ubicacion, subcampo)) ubicacion[subcampo] = cuerpo.ubicacion[subcampo];
+      }
+      if (Object.hasOwn(ubicacion, 'coordenadas')) {
+        ubicacion.coordenadas = normalizarCoordenadas(ubicacion.coordenadas);
       }
       datos.ubicacion = ubicacion;
     } else {
@@ -355,6 +372,7 @@ async function darseDeBajaEvento(id, datosToken) {
 }
 
 module.exports = {
+  filtrarCampos,
   obtenerUsuarioAutenticado,
   formatearEvento,
   listarEventosActivos,

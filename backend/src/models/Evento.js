@@ -3,12 +3,38 @@
 // baja y comentarios pertenece a otras tareas: aquí únicamente se declara su esquema.
 const mongoose = require('mongoose');
 const { NIVELES, DISCIPLINAS } = require('../utils/constantes');
+const { coordenadasValidas } = require('../utils/coordenadas');
 
 // Un evento puede exigir un nivel concreto o estar abierto a todos los niveles.
 const NIVELES_EVENTO = [...NIVELES, 'todos'];
 const ESTADOS_EVENTO = ['activo', 'cancelado'];
 
 const esEntero = (valor) => Number.isInteger(valor);
+
+// Punto GeoJSON de la instalación: { type: 'Point', coordinates: [lng, lat] }. Es opcional para que
+// los eventos anteriores al mapa sigan siendo válidos. GeoJSON es el formato que entienden las
+// consultas geográficas de MongoDB ($near, $geoWithin) con el índice 2dsphere de más abajo.
+const puntoSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: { values: ['Point'], message: "El tipo de coordenadas debe ser 'Point'" },
+      default: 'Point',
+      required: true,
+    },
+    coordinates: {
+      type: [Number],
+      // Sin valor por defecto: un array vacío rompería el índice 2dsphere
+      default: undefined,
+      required: [true, 'Faltan las coordenadas'],
+      validate: {
+        validator: coordenadasValidas,
+        message: 'Las coordenadas deben ser [longitud, latitud] con longitud entre -180 y 180 y latitud entre -90 y 90',
+      },
+    },
+  },
+  { _id: false }
+);
 
 // Usuario inscrito en el evento. No necesita _id propio: se identifica por el usuario.
 const inscritoSchema = new mongoose.Schema(
@@ -90,6 +116,10 @@ const eventoSchema = new mongoose.Schema(
         required: [true, 'La zona es obligatoria'],
         trim: true,
         maxlength: [60, 'La zona no puede superar los 60 caracteres'],
+      },
+      coordenadas: {
+        type: puntoSchema,
+        default: undefined,
       },
     },
 
@@ -227,5 +257,7 @@ eventoSchema.index({ 'ubicacion.zona': 1 });
 eventoSchema.index({ estado: 1 });
 eventoSchema.index({ organizador: 1 });
 eventoSchema.index({ 'inscritos.usuario': 1 });
+// Índice geográfico (disperso: los eventos sin coordenadas no entran en él).
+eventoSchema.index({ 'ubicacion.coordenadas': '2dsphere' });
 
 module.exports = mongoose.model('Evento', eventoSchema);
