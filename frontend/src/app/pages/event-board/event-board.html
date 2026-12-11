@@ -77,7 +77,60 @@
     </form>
   </section>
 
-  <!-- Resultados -->
+  <!-- Resultados: lista (acceso principal) o mapa -->
+  <div class="resultados__barra">
+    <p class="resultados__resumen" role="status">
+      @if (vista() === 'lista' ? isLoading() : cargandoMapa()) { Buscando eventos… }
+      @else if (vista() === 'lista' && !errorMensaje()) {
+        @if (total() === 1) { 1 evento encontrado } @else { {{ total() }} eventos encontrados }
+      } @else if (vista() === 'mapa' && !errorMapa()) {
+        @if (totalMapa() === 1) { 1 evento encontrado } @else { {{ totalMapa() }} eventos encontrados }
+      }
+    </p>
+    <div class="conmutador-vista" role="group" aria-label="Ver resultados como">
+      <button type="button" class="conmutador-vista__opcion" [attr.aria-pressed]="vista() === 'lista'" (click)="cambiarVista('lista')">
+        <app-icon name="lista" [size]="18" />Lista
+      </button>
+      <button type="button" class="conmutador-vista__opcion" [attr.aria-pressed]="vista() === 'mapa'" (click)="cambiarVista('mapa')">
+        <app-icon name="mapa" [size]="18" />Mapa
+      </button>
+    </div>
+  </div>
+
+  @if (vista() === 'mapa') {
+    <section aria-labelledby="titulo-mapa" [attr.aria-busy]="cargandoMapa()">
+      <h2 id="titulo-mapa" class="sr-only">Mapa de eventos</h2>
+      @if (errorMapa()) {
+        <div class="estado-vacio estado-vacio--error" role="alert">
+          <app-ilustracion nombre="error" [ancho]="140" />
+          <p class="estado-vacio__titulo">No hemos podido cargar el mapa</p>
+          <p class="estado-vacio__texto">{{ errorMapa() }}</p>
+          <button type="button" class="btn btn--secundario" (click)="cargarMapa()">Reintentar</button>
+        </div>
+      } @else {
+        <app-mapa tamano="grande" [marcadores]="marcadores()" [agrupar]="true" [etiqueta]="etiquetaMapa()" />
+        @if (!cargandoMapa()) {
+          <p class="mapa-tablon__nota">
+            <app-icon name="info" [size]="16" />
+            @if (marcadores().length === totalMapa()) {
+              Todos los eventos encontrados aparecen en el mapa.
+            } @else {
+              {{ marcadores().length }} de {{ totalMapa() }} eventos aparecen en el mapa.
+            }
+            Usa la vista de lista para ver todos los detalles.
+          </p>
+          @if (sinUbicacion().length > 0) {
+            <h3 class="mapa-tablon__subtitulo">Sin ubicación en el mapa</h3>
+            <ul class="mapa-tablon__sin-ubicacion">
+              @for (ev of sinUbicacion(); track ev._id) {
+                <li><a [routerLink]="['/eventos', ev._id]">{{ ev.titulo }}</a> · {{ ev.ubicacion.instalacion }}, {{ ev.ubicacion.zona }}</li>
+              }
+            </ul>
+          }
+        }
+      }
+    </section>
+  } @else {
   <section aria-labelledby="titulo-resultados" [attr.aria-busy]="isLoading()">
     <h2 id="titulo-resultados" class="sr-only">Resultados</h2>
 
@@ -98,7 +151,6 @@
           </div>
         }
       </div>
-      <p class="sr-only" role="status">Cargando eventos…</p>
     } @else if (errorMensaje()) {
       <div class="estado-vacio estado-vacio--error" role="alert">
         <app-ilustracion nombre="error" [ancho]="140" />
@@ -107,10 +159,6 @@
         <button type="button" class="btn btn--secundario" (click)="cargarEventos()">Reintentar</button>
       </div>
     } @else {
-      <p class="resultados__resumen" role="status">
-        @if (total() === 1) { 1 evento encontrado } @else { {{ total() }} eventos encontrados }
-      </p>
-
       <div class="rejilla">
         @for (evento of eventos(); track evento._id) {
           <app-event-card
@@ -146,4 +194,5 @@
       }
     }
   </section>
+  }
 </div>

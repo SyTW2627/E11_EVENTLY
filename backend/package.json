@@ -11,7 +11,8 @@
     "test": "jest --runInBand",
     "test:ci": "jest --ci --runInBand --forceExit",
     "seed": "node scripts/seed.js",
-    "seed:limpiar": "node scripts/seed.js --limpiar"
+    "seed:limpiar": "node scripts/seed.js --limpiar",
+    "migrar:coordenadas": "node scripts/migrar-coordenadas.js"
   },
   "engines": {
     "node": ">=24"

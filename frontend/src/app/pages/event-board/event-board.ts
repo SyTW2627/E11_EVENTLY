@@ -4,6 +4,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventCardComponent } from '../../components/event-card/event-card';
 import { IconComponent } from '../../shared/components/icon/icon';
 import { IlustracionComponent } from '../../shared/components/ilustracion/ilustracion';
+import { MapaComponent } from '../../shared/components/mapa/mapa';
+import { marcadoresDeEventos } from '../../shared/components/mapa/popup-evento';
+import { latLngDe } from '../../core/utils/geo.utils';
 import { EventosService } from '../../core/services/eventos';
 import { AuthService } from '../../core/services/auth';
 import { ToastService } from '../../core/services/toast';
@@ -21,10 +24,12 @@ export type { Evento, RespuestaEventos } from '../../core/models';
 const TAMANO_PAGINA = 12;
 const FILTROS_VACIOS: Required<FiltrosEventos> = { q: '', disciplina: '', nivel: '', zona: '', fecha: '' };
 
+type Vista = 'lista' | 'mapa';
+
 // Tablón público de eventos: búsqueda, filtros sincronizados con la URL y carga progresiva.
 @Component({
   selector: 'app-event-board',
-  imports: [EventCardComponent, FormsModule, RouterLink, IconComponent, IlustracionComponent],
+  imports: [EventCardComponent, FormsModule, RouterLink, IconComponent, IlustracionComponent, MapaComponent],
   templateUrl: './event-board.html',
   styleUrls: ['./event-board.scss']
 })
@@ -58,6 +63,20 @@ export class EventBoardComponent implements OnInit {
   readonly filtrosAbiertos = signal(false);
   readonly numFiltrosAvanzados = signal(0);
 
+  // Vista Lista / Mapa (?vista=mapa). El mapa carga sus propios datos con los mismos filtros.
+  readonly vista = signal<Vista>('lista');
+  readonly eventosMapa = signal<Evento[]>([]);
+  readonly totalMapa = signal(0);
+  readonly cargandoMapa = signal(false);
+  readonly errorMapa = signal('');
+  private mapaDesactualizado = true;
+  readonly marcadores = computed(() => marcadoresDeEventos(this.eventosMapa()));
+  readonly sinUbicacion = computed(() => this.eventosMapa().filter((e) => !latLngDe(e)));
+  readonly etiquetaMapa = computed(() => {
+    const n = this.marcadores().length;
+    return n === 1 ? 'Mapa con 1 evento' : `Mapa con ${n} eventos`;
+  });
+
   ngOnInit(): void {
     // Los filtros se leen de la URL para que se puedan compartir y sobrevivan a una recarga
     const query = this.route.snapshot.queryParamMap;
@@ -65,6 +84,7 @@ export class EventBoardComponent implements OnInit {
       const valor = query.get(clave);
       if (valor) (this.filtros as Record<string, string>)[clave] = valor;
     }
+    if (query.get('vista') === 'mapa') this.vista.set('mapa');
     this.cargarEventos();
   }
 
@@ -74,6 +94,8 @@ export class EventBoardComponent implements OnInit {
     this.hayFiltros.set(Object.values(this.filtros).some((v) => v.trim() !== ''));
     const { q, ...avanzados } = this.filtros;
     this.numFiltrosAvanzados.set(Object.values(avanzados).filter((v) => v.trim() !== '').length);
+    this.mapaDesactualizado = true;
+    if (this.vista() === 'mapa') this.cargarMapa();
 
     this.eventosService.listar(this.filtros, 1, TAMANO_PAGINA).subscribe({
       next: (res) => {
@@ -87,6 +109,36 @@ export class EventBoardComponent implements OnInit {
         this.errorMensaje.set(mensajeDeError(err, 'No se pudieron cargar los eventos.'));
         this.isLoading.set(false);
       }
+    });
+  }
+
+  cambiarVista(vista: Vista): void {
+    if (this.vista() === vista) return;
+    this.vista.set(vista);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { vista: vista === 'mapa' ? 'mapa' : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    if (vista === 'mapa' && this.mapaDesactualizado) this.cargarMapa();
+  }
+
+  cargarMapa(): void {
+    this.mapaDesactualizado = false;
+    this.cargandoMapa.set(true);
+    this.errorMapa.set('');
+    this.eventosService.listarParaMapa(this.filtros).subscribe({
+      next: ({ eventos, total }) => {
+        this.eventosMapa.set(eventos);
+        this.totalMapa.set(total);
+        this.cargandoMapa.set(false);
+      },
+      error: (err) => {
+        this.errorMapa.set(mensajeDeError(err, 'No se pudo cargar el mapa de eventos.'));
+        this.cargandoMapa.set(false);
+        this.mapaDesactualizado = true;
+      },
     });
   }
 
@@ -114,6 +166,7 @@ export class EventBoardComponent implements OnInit {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: Object.fromEntries(Object.entries(this.filtros).map(([k, v]) => [k, v.trim() || null])),
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
     this.cargarEventos();

@@ -24,6 +24,7 @@ describe('ProfileComponent', () => {
       editarPerfil: vi.fn(),
       misEventos: vi.fn().mockReturnValue(of({ eventos: [eventoDePrueba({ _id: 'o1', titulo: 'Mi pachanga' })] })),
       misInscripciones: vi.fn().mockReturnValue(of({ eventos: [] })),
+      calendario: vi.fn().mockReturnValue(of({ mes: '2026-12', desde: '', hasta: '', eventos: [] })),
     };
     toast = { exito: vi.fn(), error: vi.fn() };
     await TestBed.configureTestingModule({

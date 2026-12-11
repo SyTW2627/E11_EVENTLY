@@ -31,6 +31,7 @@ app.get('/api/ping', (req, res) => {
 app.use('/api/events', require('./routes/events.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/users', require('./routes/usuarios.routes'));
+app.use('/api/geocode', require('./routes/geocode.routes'));
 
 // Cualquier otra ruta de la API responde 404 en JSON
 app.use('/api', (req, res, next) => {

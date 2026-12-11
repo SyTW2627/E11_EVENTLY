@@ -72,6 +72,10 @@ export const ICONOS = {
 
   // ---------- Datos de un evento ----------
   ubicacion: ['M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z', circulo(12, 9.5, 2.5)],
+  mapa: ['M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z', 'M9 4v13.5M15 6.5V20'],
+  lista: ['M9 6h11M9 12h11M9 18h11', 'M4.5 6h.01M4.5 12h.01M4.5 18h.01'],
+  ruta: ['M3.5 11L20.5 3.5 13 20.5l-2-7.5z'],
+  'enlace-externo': ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4'],
   calendario: ['M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M3 10h18M8 3v4M16 3v4'],
   reloj: [circulo(12, 12, 9), 'M12 7v5l3.2 2'],
   personas: [
@@ -109,6 +113,9 @@ export const ICONOS = {
   'flecha-derecha': ['M5 12h14', 'M13 6l6 6-6 6'],
   'chevron-abajo': ['M6 9l6 6 6-6'],
   'chevron-arriba': ['M6 15l6-6 6 6'],
+  'chevron-izquierda': ['M15 6l-6 6 6 6'],
+  'chevron-derecha': ['M9 6l6 6-6 6'],
+  hoy: ['M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M3 10h18M8 3v4M16 3v4', circulo(12, 15, 2)],
 
   // ---------- Apariencia ----------
   sol: [circulo(12, 12, 4), 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'],

@@ -311,6 +311,37 @@ Cada campo lleva una etiqueta `<label>` visible asociada con `for`/`id`. No se u
 }
 ```
 
+### 2.6 Calendario mensual
+
+`<app-calendar>` (`shared/components/calendario`) es un componente propio, sin librerías. Se usa en la
+sección «Mi calendario» del perfil.
+
+- **Cuadrícula**: 7 columnas de lunes a domingo (cabecera `L M X J V S D` con el nombre completo para
+  lectores de pantalla). Los días de relleno del mes anterior y del siguiente usan
+  `--color-superficie-hundida` y el número en `--color-texto-atenuado`. Hoy lleva el número en un círculo
+  `--color-marca`; el día seleccionado, un borde interior de 2 px del mismo color.
+- **Eventos del día**: hasta 2 etiquetas con hora y título truncado, ordenadas por hora, y «+N más».
+  Dos estilos que **no dependen solo del color**:
+
+  | Rol | Etiqueta | Icono | Móvil |
+  | --- | --- | --- | --- |
+  | Organizador | relleno con el fondo del deporte | `organizador` (bandera) | cuadrado relleno |
+  | Inscrito | borde discontinuo, sin relleno | `check` | círculo con borde |
+
+  La leyenda está siempre visible encima de la cuadrícula.
+- **Detalle del día** (`<app-calendario-dia>`): fecha completa como título y una fila por evento con el
+  borde izquierdo del color del deporte, icono del deporte, enlace a la ficha, horario, lugar e insignia
+  del rol (`insignia--organizador` / `insignia--inscrito`).
+- **Accesibilidad**: `role="grid"` etiquetado por el título del mes, `gridcell` con nombre completo
+  («martes, 15 de diciembre de 2026, 2 eventos»), `aria-current="date"` en hoy, `aria-selected` en el día
+  elegido y foco itinerante (un único `tabindex="0"`). Teclado: flechas ±1 día / ±1 semana, Inicio/Fin,
+  RePág/AvPág para cambiar de mes y Enter o Espacio para abrir el detalle. El cambio de mes y el número
+  de eventos se anuncian en una región `aria-live="polite"`.
+- **Responsive**: por debajo de 640 px las celdas se compactan (56 px), los eventos pasan a puntos de
+  9 px con la forma de su rol y el detalle queda debajo de la cuadrícula.
+- **Iconos nuevos**: `chevron-izquierda`, `chevron-derecha` y `hoy`, con el mismo trazo de 2 px que el
+  resto del set.
+
 ## 3. Reglas de accesibilidad
 
 1. **El estado de ocupación nunca se indica solo con color.** Siempre aparecen juntos el texto ("N plazas libres" / "Completo") y la barra. La barra lleva `role="progressbar"` con sus valores `aria-*`.
@@ -423,6 +454,22 @@ Componentes Angular compartidos: `<app-toasts>` (avisos, `ToastService`), `<app-
 - **Teclado**: enlace «Saltar al contenido», foco visible (`:focus-visible`), menú móvil con `aria-expanded` que se cierra con Escape, pestañas con flechas y diálogos que atrapan el foco.
 - **Movimiento**: transiciones de 150 a 200 ms (`--transicion-rapida`, `--transicion-media`): elevación de tarjetas al pasar el ratón, desplazamiento de las flechas en los enlaces, entrada de avisos y diálogos. Todas se desactivan con `prefers-reduced-motion`.
 - **Responsive**: diseño desde 360px; sin desplazamiento horizontal; en móvil la navegación va en un menú desplegable y los filtros avanzados se pliegan.
+
+### 5.4 Mapas (Leaflet + OpenStreetMap)
+
+Componentes: `<app-mapa>` (`shared/components/mapa`) y `<app-selector-ubicacion>` (`shared/components/selector-ubicacion`). Estilos globales en `src/styles/mapa.scss` (Leaflet crea sus nodos fuera de los componentes).
+
+| Elemento | Regla |
+| --- | --- |
+| Contenedor | `.mapa` + `--normal` (300 px, formulario), `--ficha` (280 px) o `--grande` (tablón). `role="region"` con `aria-label` que describe lo que muestra |
+| Marcador | Pin SVG propio (`marcadores.ts`): fondo `--deporte-fondo`, borde e icono `--deporte-acento`. Nunca el icono por defecto de Leaflet. Enfocable, con `aria-label` y `title` |
+| Grupo | Círculo de marca con el número y texto oculto «N eventos en esta zona» |
+| Popup | Nodos DOM con `textContent` (nunca `innerHTML` con texto del usuario); enlace interno con `data-ruta` |
+| Controles | Zoom «Acercar» / «Alejar», 40 px, colores de los tokens; la rueda solo hace zoom con el mapa enfocado |
+| Atribución | Siempre visible: «© Colaboradores de OpenStreetMap» |
+| Alternativa | El mapa nunca es el único acceso: la lista del tablón, la dirección en la ficha y los campos de latitud y longitud en el formulario |
+
+Iconos nuevos: `mapa`, `lista`, `ruta` («Cómo llegar») y `enlace-externo`. Capturas en `docs/capturas/mapa/` (`node scripts/capturas-mapa.mjs`).
 
 ## 6. Identidad visual: logotipo, iconos y colores por deporte (diciembre 2026)
 

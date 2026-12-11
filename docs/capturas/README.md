@@ -5,6 +5,7 @@
 - `despues/`: estado actual, con el logotipo, el set de iconos propio, los colores por deporte y las ilustraciones (rama `feature/identidad-visual-iconos`), con los datos de demo (`npm run seed`).
 
 - `oscuro/`: las mismas pantallas con el sistema en modo oscuro (`ESQUEMA=dark node scripts/capturas.mjs docs/capturas/oscuro`).
+- `calendario/`: sección «Mi calendario» del perfil en escritorio y móvil, claro y oscuro, más el foco de teclado (`node scripts/capturas-calendario.mjs`, con los datos de demo).
 
 Comparativas útiles de la segunda ronda: `tablon-*`, `detalle-*`, `perfil-*`, `publicar-*`, `login-*` y `404-*`.
 

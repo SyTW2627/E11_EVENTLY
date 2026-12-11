@@ -100,6 +100,9 @@
             </div>
           </div>
 
+          <app-selector-ubicacion [valor]="coordenadas()" [sugerencia]="sugerenciaUbicacion()"
+            [disciplina]="publishForm.controls.disciplina.value" (valorCambio)="coordenadas.set($event)" />
+
           <div class="campo-fila campo-fila--tres">
             <div class="campo">
               <label for="fecha" class="campo__etiqueta">Fecha</label>
