@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import * as L from 'leaflet';
+import L from 'leaflet';
 import { vi } from 'vitest';
 import { MapaComponent, MarcadorMapa } from './mapa';
 import { crearPopupEvento, marcadoresDeEventos, textoPlazas } from './popup-evento';

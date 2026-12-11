@@ -12,7 +12,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import * as L from 'leaflet';
+// Importación por defecto: es el objeto real de Leaflet (module.exports), el mismo que amplía el plugin
+// de agrupación. Con «import * as L» el empaquetador puede dar una copia del espacio de nombres sin
+// markerClusterGroup, según el orden en que evalúe los módulos.
+import L from 'leaflet';
 import 'leaflet.markercluster';
 import { CENTRO_TENERIFE, LatLng, ZOOM_CALLE, ZOOM_ISLA, redondear } from '../../../core/utils/geo.utils';
 import { ANCLA_MARCADOR, ANCLA_POPUP, TAMANO_MARCADOR, htmlGrupo, htmlMarcador } from './marcadores';
@@ -136,7 +139,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     capa.clearLayers();
 
     const marcadores = lista.map((m) => this.crearMarcador(m));
-    if (capa instanceof L.MarkerClusterGroup) capa.addLayers(marcadores);
+    if (this.agrupar()) (capa as L.MarkerClusterGroup).addLayers(marcadores);
     else marcadores.forEach((m) => capa.addLayer(m));
 
     this.encuadrar(lista);
