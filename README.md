@@ -156,6 +156,7 @@ Prefijo `/api`. Errores siempre con la forma `{ "mensaje": "...", "detalles": { 
 | PUT | `/users/me` | sí | Editar `nombre`, `nivel` y `preferencias` (`disciplinas`, `zona`) |
 | GET | `/users/me/eventos` | sí | Eventos que organizo (incluye cancelados y terminados) |
 | GET | `/users/me/inscripciones` | sí | Eventos en los que participo sin ser el organizador |
+| GET | `/users/me/calendario?mes=YYYY-MM` | sí | Eventos no cancelados que organizo o a los que voy en la cuadrícula de ese mes (con su `rol`); 400 si el mes no es válido |
 
 Un token inválido o caducado responde **401**; el frontend cierra la sesión y lleva al login conservando la página.
 
