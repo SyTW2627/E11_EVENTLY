@@ -120,7 +120,7 @@ En desarrollo, `proxy.conf.json` reenvía `/api` al backend (`http://localhost:3
 
 | Suite | Comando | Necesita |
 | --- | --- | --- |
-| Backend (Jest + Supertest) | `cd backend && npm test` | nada (servicios simulados) |
+| Backend (Jest + Supertest) | `cd backend && npm test` | nada: servicios simulados y, para el chat, una MongoDB en memoria (`mongodb-memory-server` descarga el binario la primera vez) |
 | Frontend (Vitest) | `cd frontend && npx ng test --watch=false` | nada |
 | E2E (Playwright) | `npm install && npx playwright install chromium && npm run test:e2e` (en la raíz) | MongoDB en marcha |
 
@@ -142,12 +142,25 @@ Prefijo `/api`. Errores siempre con la forma `{ "mensaje": "...", "detalles": { 
 | DELETE | `/events/:id` | sí (organizador) | Cancela el evento (no lo borra) |
 | POST | `/events/:id/inscripcion` | sí | Inscripción con control de aforo atómico; 409 si está completo, terminado, cancelado o ya inscrito |
 | DELETE | `/events/:id/inscripcion` | sí | Baja; libera la plaza (el organizador no puede darse de baja) |
+| GET | `/events/:id/mensajes` | sí (organizador o inscrito) | Chat: mensajes de más reciente a más antiguo. Query: `antes` (id del mensaje, cursor) y `limite` (20 por defecto, máx. 50). Respuesta `{ mensajes, hayMas, cursor, soloLectura, motivoSoloLectura, rol }`; 403 si no participas |
+| POST | `/events/:id/mensajes` | sí (organizador o inscrito) | Publicar `{ texto }` (1-500 caracteres). 201; 400 si no es válido, 409 si el evento está cancelado o terminado, 429 (con `Retry-After`) a partir de 10 mensajes/minuto |
+| DELETE | `/events/:id/mensajes/:mensajeId` | sí | Borrado lógico: el autor los suyos y el organizador cualquiera; 403 si no puedes, 404 si no existe |
 | GET | `/users/me` | sí | Perfil del usuario de la sesión |
 | PUT | `/users/me` | sí | Editar `nombre`, `nivel` y `preferencias` (`disciplinas`, `zona`) |
 | GET | `/users/me/eventos` | sí | Eventos que organizo (incluye cancelados y terminados) |
 | GET | `/users/me/inscripciones` | sí | Eventos en los que participo sin ser el organizador |
 
 Un token inválido o caducado responde **401**; el frontend cierra la sesión y lleva al login conservando la página.
+
+### Chat en tiempo real
+
+Cada evento tiene un chat en su ficha que solo pueden leer y escribir el organizador y los inscritos; quien no participa ve «Inscríbete para participar en el chat». Los permisos los impone el backend en cada petición.
+
+- **Socket.IO** va en el mismo servidor HTTP y puerto que la API (`backend/src/realtime/chat.socket.js`). El cliente envía su JWT en el *handshake* (`auth.token`) y pide unirse a la sala `evento:<id>` con `chat:unirse`; el servidor comprueba que participa.
+- La API REST es la única vía de escritura: tras cada `POST`/`DELETE` el servidor emite `chat:mensaje` o `chat:borrado` a la sala. Al darse de baja se saca al usuario de la sala (`chat:expulsado`) y al cancelar se avisa de que el chat pasa a solo lectura (`chat:estado`).
+- **CORS**: Socket.IO acepta los mismos orígenes que la API (`CORS_ORIGINS`). En desarrollo el proxy de Angular reenvía `/socket.io` con WebSocket (`frontend/proxy.conf.json`); en producción, el proxy inverso debe reenviar `/socket.io` con las cabeceras `Upgrade`/`Connection`.
+- **Si no hay WebSocket**, Socket.IO usa *long-polling*; si tampoco conecta, el chat consulta la API cada 5 s y muestra «Reconectando…».
+- Límites: textos de 1 a 500 caracteres saneados (sin caracteres de control ni bidireccionales) y nunca interpretados como HTML; 10 mensajes por minuto y usuario. El límite y las salas viven en memoria: con varias instancias del backend habría que usar Redis (adaptador de Socket.IO y contador compartido).
 
 ## Integración continua (CI)
 
