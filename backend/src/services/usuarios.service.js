@@ -3,6 +3,7 @@ const Usuario = require('../models/Usuario');
 const Evento = require('../models/Evento');
 const ErrorApi = require('../utils/ErrorApi');
 const { obtenerUsuarioAutenticado } = require('./eventos.service');
+const { rangoCuadricula } = require('../utils/calendario');
 
 // Campos del perfil que el usuario puede cambiar. El email y la contraseña quedan fuera.
 const CAMPOS_PERFIL = ['nombre', 'nivel', 'preferencias'];
@@ -81,7 +82,43 @@ async function listarInscripciones(datosToken) {
   return consultarEventos({ 'inscritos.usuario': _id, organizador: { $ne: _id } });
 }
 
+// GET /api/users/me/calendario?mes=YYYY-MM: eventos no cancelados que el usuario organiza o en los que
+// está inscrito y que empiezan dentro de la cuadrícula del mes (con un día de margen por zona horaria).
+// Formato ligero: sin inscritos ni descripción, con el rol del usuario en cada evento.
+async function calendario(mes, datosToken) {
+  const { _id } = await obtenerUsuarioAutenticado(datosToken);
+  const rango = rangoCuadricula(mes);
+
+  const eventos = await Evento.find({
+    estado: { $ne: 'cancelado' },
+    fechaInicio: { $gte: rango.desde, $lt: rango.hasta },
+    $or: [{ organizador: _id }, { 'inscritos.usuario': _id }],
+  })
+    .select('titulo disciplina ubicacion.instalacion ubicacion.zona fechaInicio fechaFin estado organizador')
+    .sort({ fechaInicio: 1 })
+    .limit(500)
+    .lean();
+
+  const ahora = Date.now();
+  return {
+    mes: rango.mes,
+    desde: rango.desde.toISOString(),
+    hasta: rango.hasta.toISOString(),
+    eventos: eventos.map((evento) => ({
+      _id: String(evento._id),
+      titulo: evento.titulo,
+      disciplina: evento.disciplina,
+      ubicacion: { instalacion: evento.ubicacion?.instalacion, zona: evento.ubicacion?.zona },
+      fechaInicio: evento.fechaInicio,
+      fechaFin: evento.fechaFin,
+      finalizado: new Date(evento.fechaFin).getTime() <= ahora,
+      rol: String(evento.organizador) === String(_id) ? 'organizador' : 'inscrito',
+    })),
+  };
+}
+
 module.exports = {
+  calendario,
   obtenerPerfil,
   editarPerfil,
   listarEventosOrganizados,

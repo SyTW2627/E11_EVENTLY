@@ -138,3 +138,5 @@ fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
   color: var(--color-marca);
   box-shadow: var(--sombra-1);
 }
+
+.perfil__calendario { display: block; grid-column: 1 / -1; min-width: 0; }

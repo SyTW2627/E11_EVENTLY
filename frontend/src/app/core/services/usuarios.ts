@@ -3,6 +3,7 @@ import { Observable, tap } from 'rxjs';
 import { ApiService } from './api';
 import { AuthService } from './auth';
 import { CambiosPerfil, RespuestaListaEventos, RespuestaPerfil } from '../models';
+import { RespuestaCalendario } from '../models/calendario.model';
 
 // Acceso a /api/users/me: perfil del usuario de la sesión y sus eventos.
 @Injectable({ providedIn: 'root' })
@@ -25,5 +26,10 @@ export class UsuariosService {
 
   misInscripciones(): Observable<RespuestaListaEventos> {
     return this.api.get<RespuestaListaEventos>('users/me/inscripciones');
+  }
+
+  // Eventos (organizados e inscripciones, sin cancelados) de la cuadrícula de un mes: mes = 'YYYY-MM'
+  calendario(mes: string): Observable<RespuestaCalendario> {
+    return this.api.get<RespuestaCalendario>('users/me/calendario', { mes });
   }
 }

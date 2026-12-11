@@ -1,0 +1,63 @@
+<div class="calendario" [attr.aria-busy]="cargando()">
+  <div class="calendario__barra">
+    <h3 id="calendario-titulo" class="calendario__titulo">{{ titulo() }}</h3>
+    <div class="calendario__navegacion">
+      <button type="button" class="btn-icono" aria-label="Mes anterior" (click)="anterior()"><app-icon name="chevron-izquierda" [size]="20" /></button>
+      <button type="button" class="btn btn--secundario btn--pequeno" (click)="irAHoy()">
+        <app-icon name="hoy" [size]="16" />Hoy
+      </button>
+      <button type="button" class="btn-icono" aria-label="Mes siguiente" (click)="siguiente()"><app-icon name="chevron-derecha" [size]="20" /></button>
+    </div>
+  </div>
+
+  <ul class="calendario__leyenda" aria-label="Leyenda">
+    <li><span class="calendario__muestra calendario__evento--organizador"><app-icon name="organizador" [size]="12" /></span>Organizas</li>
+    <li><span class="calendario__muestra calendario__evento--inscrito"><app-icon name="check" [size]="12" /></span>Te has apuntado</li>
+  </ul>
+
+  <p class="sr-only" aria-live="polite">{{ anuncio() }}</p>
+
+  <div role="grid" class="calendario__rejilla" aria-labelledby="calendario-titulo" aria-readonly="true"
+    aria-describedby="calendario-ayuda" [class.calendario__rejilla--cargando]="cargando()">
+    <div role="row" class="calendario__fila calendario__fila--cabecera">
+      @for (d of diasSemana; track d.nombre) {
+        <div role="columnheader" class="calendario__dia-semana">
+          <span aria-hidden="true">{{ d.letra }}</span><span class="sr-only">{{ d.nombre }}</span>
+        </div>
+      }
+    </div>
+    @for (semana of semanas(); track semana[0].clave) {
+      <div role="row" class="calendario__fila">
+        @for (dia of semana; track dia.clave) {
+          <div role="gridcell" class="calendario__celda" [attr.data-dia]="dia.clave"
+            [class.calendario__celda--fuera]="!dia.delMes" [class.calendario__celda--hoy]="dia.esHoy"
+            [class.calendario__celda--seleccionada]="seleccionado() === dia.clave"
+            [attr.tabindex]="activo() === dia.clave ? 0 : -1"
+            [attr.aria-selected]="seleccionado() === dia.clave" [attr.aria-current]="dia.esHoy ? 'date' : null"
+            (click)="seleccionar(dia)" (keydown)="alPulsarTecla($event, dia)" (focus)="activo.set(dia.clave)">
+            <span class="sr-only">{{ etiqueta(dia) }}</span>
+            <span class="calendario__numero" aria-hidden="true">{{ dia.dia }}</span>
+            @if (eventosDe(dia).length > 0) {
+              <ul class="calendario__eventos" aria-hidden="true">
+                @for (ev of eventosDe(dia).slice(0, maxEventos); track ev._id) {
+                  <li class="calendario__evento calendario__evento--{{ ev.rol }} {{ claseDeporte(ev.disciplina) }}" [class.calendario__evento--pasado]="ev.finalizado">
+                    <app-icon [name]="ev.rol === 'organizador' ? 'organizador' : 'check'" [size]="12" />
+                    <span class="calendario__evento-texto"><b>{{ hora(ev.fechaInicio) }}</b> {{ ev.titulo }}</span>
+                  </li>
+                }
+                @if (eventosDe(dia).length > maxEventos) {
+                  <li class="calendario__mas">+{{ eventosDe(dia).length - maxEventos }} más</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+  <p id="calendario-ayuda" class="calendario__ayuda">Usa las flechas para moverte por los días, RePág y AvPág para cambiar de mes y Enter para ver el detalle.</p>
+
+  @if (detalle(); as d) {
+    <app-calendario-dia [fecha]="d.fecha" [eventos]="d.eventos" />
+  }
+</div>
