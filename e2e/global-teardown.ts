@@ -15,8 +15,8 @@ export default async function globalTeardown(): Promise<void> {
     const borrados = await limpiarDatosE2E();
     const restantes = await contarDatosE2E();
     console.log(
-      `[e2e] Limpieza: ${borrados.eventos} eventos y ${borrados.usuarios} usuarios de prueba borrados; ` +
-        `quedan ${restantes.eventos + restantes.usuarios} documentos con marca E2E`
+      `[e2e] Limpieza: ${borrados.eventos} eventos, ${borrados.usuarios} usuarios y ${borrados.mensajes} mensajes de prueba borrados; ` +
+        `quedan ${restantes.eventos + restantes.usuarios + restantes.mensajes} documentos con marca E2E`
     );
   } finally {
     await desconectar();
