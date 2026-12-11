@@ -5,6 +5,7 @@ import { Title } from '@angular/platform-browser';
 import { EventosService } from '../../../core/services/eventos';
 import { AuthService } from '../../../core/services/auth';
 import { ToastService } from '../../../core/services/toast';
+import { ChatEventoComponent } from '../chat-evento/chat-evento';
 import { ErrorApp, Evento, esErrorApp, mensajeDeError } from '../../../core/models';
 import {
   NOMBRE_ESTADO,
@@ -25,7 +26,7 @@ import { ICONO_ESTADO } from '../../../shared/icons/estados';
 // Ficha de un evento: datos completos, ocupación, participantes y acciones según el usuario.
 @Component({
   selector: 'app-event-detail',
-  imports: [DatePipe, RouterLink, ConfirmDialogComponent, IconComponent, IlustracionComponent],
+  imports: [DatePipe, RouterLink, ConfirmDialogComponent, IconComponent, IlustracionComponent, ChatEventoComponent],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',
 })

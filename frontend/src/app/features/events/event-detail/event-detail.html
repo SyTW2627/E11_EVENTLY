@@ -112,6 +112,10 @@
             }
           </ul>
         </section>
+
+        <!-- Chat: solo el organizador y los inscritos (lo comprueba el backend en cada petición) -->
+        <app-chat-evento [eventoId]="ev._id" [participa]="organizo() || inscrito()" [autenticado]="estaAutenticado()"
+          [usuarioId]="usuarioId()" [organizo]="organizo()" />
       </div>
 
       <!-- Acciones según quién mira el evento -->
