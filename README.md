@@ -94,13 +94,16 @@ Además de las de MongoDB, el `.env` admite:
 | `JWT_EXPIRES_IN` | `24h` | Caducidad de la sesión |
 | `CORS_ORIGINS` | `http://localhost:4200` | Orígenes permitidos, separados por comas |
 | `SEED_PASSWORD` | `evently-demo` | Contraseña de los usuarios de demo |
+| `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | Servidor de geocodificación (se puede apuntar a uno propio) |
+| `NOMINATIM_USER_AGENT` | `Evently/0.1 (...)` | User-Agent que identifica a la aplicación ante Nominatim (obligatorio según su política) |
 
 ### 5. Datos de demo (opcional)
 
 ```bash
 cd backend
-npm run seed            # crea 4 usuarios @demo.evently.test y 8 eventos (idempotente)
+npm run seed            # crea 4 usuarios @demo.evently.test y 9 eventos (idempotente)
 npm run seed:limpiar    # borra solo los datos de demo
+npm run migrar:coordenadas -- --simular   # opcional: geocodifica eventos antiguos sin coordenadas
 ```
 
 Usuarios: `lucia@`, `ivan@`, `marta@` y `carlos@demo.evently.test`, con contraseña `evently-demo`. Son independientes de los datos de los tests E2E (`e2e-...@example.test` y títulos `[E2E]`).
@@ -115,6 +118,12 @@ npm run build           # build de producción en dist/
 ```
 
 En desarrollo, `proxy.conf.json` reenvía `/api` al backend (`http://localhost:3000`), así que no hace falta CORS. La URL de la API se configura en `src/environments/environment*.ts` (`apiUrl`); en producción se espera la API bajo `/api` en el mismo dominio.
+
+### Mapa y geolocalización
+
+- **Teselas**: OpenStreetMap con [Leaflet](https://leafletjs.com) (sin API key). La atribución «© Colaboradores de OpenStreetMap» debe quedar siempre visible.
+- **Coordenadas**: `ubicacion.coordenadas` es un punto GeoJSON opcional (`{ type: 'Point', coordinates: [lng, lat] }`) con índice `2dsphere`. Los eventos sin coordenadas siguen funcionando: el mapa los ignora y la ficha muestra solo la dirección. Para quitarlas al editar se envía `coordenadas: null`.
+- **Geocodificación**: el navegador nunca llama a Nominatim; lo hace el backend (`GET /api/geocode`) con una cola de 1 petición/segundo, `User-Agent` propio y caché de 24 h, como pide la [política de uso de Nominatim](https://operations.osmfoundation.org/policies/nominatim/). Para un uso intensivo hay que montar un Nominatim propio (`NOMINATIM_URL`).
 
 ## Tests
 
@@ -133,6 +142,7 @@ Prefijo `/api`. Errores siempre con la forma `{ "mensaje": "...", "detalles": { 
 | Método | Ruta | Sesión | Descripción |
 | --- | --- | --- | --- |
 | GET | `/ping` | no | Comprobación de estado |
+| GET | `/geocode?q=` | sí | Busca una dirección con Nominatim → `{ resultados: [{ nombre, lat, lng }] }`. 400 si `q` tiene menos de 3 caracteres, 429 si se superan 30 búsquedas/minuto, 502/504 si Nominatim falla |
 | POST | `/auth/register` | no | Registro (`nombre`, `email`, `password` ≥ 6). 201 con `{ token, usuario }`; 409 si el email existe |
 | POST | `/auth/login` | no | Inicio de sesión. 200 con `{ token, usuario }`; 401 con credenciales incorrectas |
 | GET | `/events` | opcional | Eventos activos y no terminados. Query: `page`, `limit`, `q`, `disciplina`, `nivel`, `zona`, `fecha` |

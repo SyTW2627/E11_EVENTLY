@@ -52,7 +52,7 @@ export interface DatosEvento {
   titulo?: string;
   disciplina?: string;
   nivel?: string;
-  ubicacion?: { instalacion: string; zona: string };
+  ubicacion?: { instalacion: string; zona: string; coordenadas?: { type: 'Point'; coordinates: [number, number] } };
   fechaInicio?: string;
   fechaFin?: string;
   aforoMin?: number;

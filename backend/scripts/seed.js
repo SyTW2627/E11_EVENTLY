@@ -10,6 +10,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const Usuario = require('../src/models/Usuario');
 const Evento = require('../src/models/Evento');
+const { puntoDesde } = require('../src/utils/coordenadas');
 
 const DOMINIO_DEMO = '@demo.evently.test';
 const FILTRO_USUARIOS_DEMO = { email: /@demo\.evently\.test$/ };
@@ -25,16 +26,20 @@ const USUARIOS = [
 const HORA = 60 * 60 * 1000;
 const DIA = 24 * HORA;
 
-// [organizador, título, disciplina, nivel, instalación, zona, días desde hoy, hora, duración h, aforoMin, aforoMax, inscritos extra]
+// [organizador, título, disciplina, nivel, instalación, zona, días desde hoy, hora, duración h, aforoMin, aforoMax,
+//  inscritos extra, [latitud, longitud] o null]
+// Las coordenadas son las de las instalaciones reales en OpenStreetMap. El último evento no tiene
+// coordenadas a propósito: representa a los eventos publicados antes del mapa.
 const EVENTOS = [
-  ['ivan', 'Pachanga de fútbol 7 en La Manzanilla', 'futbol', 'intermedio', 'Campo de La Manzanilla', 'La Laguna', 2, 19, 1.5, 10, 14, ['carlos', 'marta']],
-  ['lucia', 'Pádel dobles nivel medio', 'padel', 'intermedio', 'Club de Pádel Las Mantecas', 'La Laguna', 3, 18, 1.5, 4, 4, ['carlos', 'ivan', 'marta']],
-  ['lucia', 'Vóley playa al atardecer', 'voley-playa', 'todos', 'Playa de Las Teresitas', 'San Andrés', 5, 17, 2, 4, 8, ['marta']],
-  ['marta', 'Baloncesto 3x3 para principiantes', 'baloncesto', 'principiante', 'Pabellón Juan Ríos Tejera', 'Santa Cruz', 4, 11, 1.5, 6, 9, []],
-  ['carlos', 'Fútbol sala de los jueves', 'futbol-sala', 'avanzado', 'Pabellón Pancho Camurria', 'Santa Cruz', 6, 20, 1, 8, 10, ['ivan']],
-  ['ivan', 'Torneo relámpago de fútbol sala', 'futbol-sala', 'todos', 'Polideportivo Puerto de la Cruz', 'Puerto de la Cruz', 9, 10, 4, 10, 20, ['carlos', 'lucia']],
-  ['carlos', 'Pádel madrugador', 'padel', 'principiante', 'Pistas municipales de Tacoronte', 'Tacoronte', 1, 8, 1, 4, 4, ['marta']],
-  ['marta', 'Baloncesto en el campus', 'baloncesto', 'todos', 'Pabellón del Campus de Guajara', 'La Laguna', 12, 18, 2, 6, 12, ['lucia', 'ivan', 'carlos']],
+  ['ivan', 'Pachanga de fútbol 7 en La Manzanilla', 'futbol', 'intermedio', 'Campo de La Manzanilla', 'La Laguna', 2, 19, 1.5, 10, 14, ['carlos', 'marta'], [28.4965, -16.3194]],
+  ['lucia', 'Pádel dobles nivel medio', 'padel', 'intermedio', 'Club de Pádel Las Mantecas', 'La Laguna', 3, 18, 1.5, 4, 4, ['carlos', 'ivan', 'marta'], [28.4639, -16.2947]],
+  ['lucia', 'Vóley playa al atardecer', 'voley-playa', 'todos', 'Playa de Las Teresitas', 'San Andrés', 5, 17, 2, 4, 8, ['marta'], [28.5079, -16.1874]],
+  ['marta', 'Baloncesto 3x3 para principiantes', 'baloncesto', 'principiante', 'Pabellón Juan Ríos Tejera', 'La Laguna', 4, 11, 1.5, 6, 9, [], [28.4927, -16.3306]],
+  ['carlos', 'Fútbol sala de los jueves', 'futbol-sala', 'avanzado', 'Pabellón Pancho Camurria', 'Santa Cruz', 6, 20, 1, 8, 10, ['ivan'], [28.4569, -16.2684]],
+  ['ivan', 'Torneo relámpago de fútbol sala', 'futbol-sala', 'todos', 'Centro Deportivo Puerto de la Cruz', 'Puerto de la Cruz', 9, 10, 4, 10, 20, ['carlos', 'lucia'], [28.4094, -16.5400]],
+  ['carlos', 'Pádel madrugador', 'padel', 'principiante', 'Pabellón Municipal Loren (Agua García)', 'Tacoronte', 1, 8, 1, 4, 4, ['marta'], [28.4668, -16.4039]],
+  ['marta', 'Baloncesto en el campus', 'baloncesto', 'todos', 'Pabellón del Campus de Guajara', 'La Laguna', 12, 18, 2, 6, 12, ['lucia', 'ivan', 'carlos'], [28.4672, -16.3034]],
+  ['lucia', 'Baloncesto en el Santiago Martín', 'baloncesto', 'intermedio', 'Pabellón Insular Santiago Martín', 'La Laguna', 7, 19, 1.5, 6, 10, ['ivan'], null],
 ];
 
 function fechaA(dias, hora) {
@@ -66,7 +71,7 @@ async function sembrar() {
     });
   }
 
-  for (const [org, titulo, disciplina, nivel, instalacion, zona, dias, hora, horas, aforoMin, aforoMax, extra] of EVENTOS) {
+  for (const [org, titulo, disciplina, nivel, instalacion, zona, dias, hora, horas, aforoMin, aforoMax, extra, latLng] of EVENTOS) {
     const fechaInicio = fechaA(dias, hora);
     const organizador = porAlias[org]._id;
     await Evento.create({
@@ -74,7 +79,7 @@ async function sembrar() {
       descripcion: `Evento de demostración de Evently. Trae ropa deportiva y agua; el coste de la pista se reparte entre los asistentes.`,
       disciplina,
       nivel,
-      ubicacion: { instalacion, zona },
+      ubicacion: { instalacion, zona, ...(latLng ? { coordenadas: puntoDesde(...latLng) } : {}) },
       fechaInicio,
       fechaFin: new Date(fechaInicio.getTime() + horas * HORA),
       aforoMin,

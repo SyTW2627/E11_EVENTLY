@@ -23,6 +23,13 @@ const corsOrigins = (process.env.CORS_ORIGINS || 'http://localhost:4200')
   .map((origen) => origen.trim())
   .filter(Boolean);
 
+// Geocodificación con Nominatim (OpenStreetMap). Su política de uso exige identificar la aplicación
+// con un User-Agent propio y no superar 1 petición por segundo.
+const nominatimUrl = (process.env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org').replace(/\/+$/, '');
+const nominatimUserAgent =
+  process.env.NOMINATIM_USER_AGENT ||
+  'Evently/0.1 (proyecto academico SyTW ULL; https://github.com/SyTW2627/E11_EVENTLY)';
+
 module.exports = {
   port: Number(process.env.PORT) || 3000,
   nodeEnv,
@@ -30,4 +37,6 @@ module.exports = {
   jwtSecret: process.env.JWT_SECRET || JWT_SECRET_DESARROLLO,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
   corsOrigins,
+  nominatimUrl,
+  nominatimUserAgent,
 };
