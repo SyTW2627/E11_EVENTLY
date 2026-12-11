@@ -19,3 +19,5 @@ node scripts/capturas.mjs                    # desde la raíz
 ```
 
 `chat/`: chat de la ficha visto por el organizador, por un inscrito (con un borrador y el contador) y bloqueado para quien no participa, en escritorio y móvil, claro y oscuro (`node scripts/capturas-chat.mjs`, con los datos de demo de `npm run seed`).
+
+`informe/`: las 38 capturas del [informe de funcionalidades](../INFORME-FUNCIONALIDADES.md), numeradas en el orden en que aparecen. Están hechas a 1280×800 (escritorio) y 390×844 (móvil), con los datos de demo de `npm run seed` y siguiendo las recetas del propio informe.
