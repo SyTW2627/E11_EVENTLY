@@ -128,6 +128,11 @@ export const ICONOS = {
   error: [circulo(12, 12, 9), 'M9 9l6 6M15 9l-6 6'],
   aviso: ['M10.3 4.2L2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z', 'M12 9.5v4M12 17h.01'],
   info: [circulo(12, 12, 9), 'M12 11v5M12 7.6h.01'],
+
+  // ---------- Chat ----------
+  chat: ['M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z', 'M7.5 9.5h9M7.5 13h6'],
+  candado: ['M6.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5z', 'M8 10.5V7.5a4 4 0 0 1 8 0v3', 'M12 14.5v2'],
+  enviar: ['M21 3L10 14', 'M21 3l-6.5 18-4.5-7-7-4.5z'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type NombreIcono = keyof typeof ICONOS;

@@ -9,6 +9,7 @@ import { EventDetailComponent } from './event-detail';
 import { EventosService } from '../../../core/services/eventos';
 import { AuthService } from '../../../core/services/auth';
 import { ToastService } from '../../../core/services/toast';
+import { ChatService } from '../../../core/services/chat';
 import { Evento } from '../../../core/models';
 import { eventoDePrueba, inscritos } from '../../../../testing/datos-prueba';
 
@@ -34,6 +35,14 @@ describe('EventDetailComponent', () => {
         { provide: EventosService, useValue: eventos },
         { provide: AuthService, useValue: { usuario, estaAutenticado: autenticado, haySesionVigente } },
         { provide: ToastService, useValue: toast },
+        // El chat tiene sus propios tests; aquí no debe hacer peticiones ni abrir sockets
+        {
+          provide: ChatService,
+          useValue: {
+            listar: vi.fn().mockReturnValue(of({ mensajes: [], hayMas: false, cursor: null, soloLectura: false, motivoSoloLectura: null, rol: 'inscrito' })),
+            conectar: vi.fn().mockReturnValue({ cerrar: vi.fn() }),
+          },
+        },
       ],
     }).compileComponents();
     router = TestBed.inject(Router);

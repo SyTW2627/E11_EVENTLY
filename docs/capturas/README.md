@@ -17,3 +17,5 @@ cd backend && npm run seed && npm run dev    # terminal 1
 cd frontend && npm start                     # terminal 2
 node scripts/capturas.mjs                    # desde la raíz
 ```
+
+`chat/`: chat de la ficha visto por el organizador, por un inscrito (con un borrador y el contador) y bloqueado para quien no participa, en escritorio y móvil, claro y oscuro (`node scripts/capturas-chat.mjs`, con los datos de demo de `npm run seed`).

@@ -15,6 +15,7 @@ const { puntoDesde } = require('../src/utils/coordenadas');
 const DOMINIO_DEMO = '@demo.evently.test';
 const FILTRO_USUARIOS_DEMO = { email: /@demo\.evently\.test$/ };
 const PASSWORD = process.env.SEED_PASSWORD || 'evently-demo';
+const Mensaje = require('../src/models/Mensaje');
 
 const USUARIOS = [
   { nombre: 'Lucía Ortega', alias: 'lucia', nivel: 'intermedio', disciplinas: ['padel', 'voley-playa'], zona: 'La Laguna' },
@@ -51,6 +52,9 @@ function fechaA(dias, hora) {
 async function limpiarDemo() {
   const usuarios = await Usuario.find(FILTRO_USUARIOS_DEMO).select('_id');
   const ids = usuarios.map((u) => u._id);
+  // Mensajes del chat de los eventos de demo (y los que escribieran los usuarios de demo en otros)
+  const idsEventos = await Evento.find({ organizador: { $in: ids } }).distinct('_id');
+  await Mensaje.deleteMany({ $or: [{ evento: { $in: idsEventos } }, { autor: { $in: ids } }] });
   const eventos = await Evento.deleteMany({ organizador: { $in: ids } });
   // Si algún usuario de demo se inscribió en eventos reales, se le quita de ellos
   await Evento.updateMany({ 'inscritos.usuario': { $in: ids } }, { $pull: { inscritos: { usuario: { $in: ids } } } });
@@ -90,6 +94,41 @@ async function sembrar() {
   }
 }
 
+// Conversación de ejemplo en el chat de dos eventos: [autor, minutos antes de ahora, texto, borrado]
+const CHATS = {
+  'Pádel dobles nivel medio': [
+    ['lucia', 190, '¡Hola! He reservado la pista 3 del club. Llegad 10 minutos antes para calentar.'],
+    ['carlos', 175, 'Perfecto. Yo llevo un bote de bolas nuevas.'],
+    ['ivan', 160, 'Creo que me retraso un poco, salgo de trabajar a las 17:30.', true],
+    ['ivan', 158, 'Llego a tiempo, al final salgo antes.'],
+    ['marta', 90, '¿Alguien me puede dejar una pala? La mía está rota.'],
+    ['lucia', 85, 'Te llevo la de repuesto, Marta.\nEs de control, te irá bien.'],
+  ],
+  'Pachanga de fútbol 7 en La Manzanilla': [
+    ['ivan', 240, 'Traed camiseta clara y otra oscura para hacer equipos.'],
+    ['marta', 200, '¿Hay vestuarios con duchas?'],
+    ['ivan', 195, 'Sí, y abren media hora antes.'],
+  ],
+};
+
+async function sembrarChat() {
+  const usuarios = await Usuario.find(FILTRO_USUARIOS_DEMO).select('_id email');
+  const porAlias = Object.fromEntries(usuarios.map((u) => [u.email.split('@')[0], u._id]));
+  const documentos = [];
+  for (const [titulo, mensajes] of Object.entries(CHATS)) {
+    const evento = await Evento.findOne({ titulo, organizador: { $in: Object.values(porAlias) } }).select('_id');
+    if (!evento) continue;
+    for (const [alias, minutos, texto, borrado = false] of mensajes) {
+      const createdAt = new Date(Date.now() - minutos * 60 * 1000);
+      // El _id lleva la misma marca de tiempo que createdAt: el chat ordena y pagina por _id
+      const _id = mongoose.Types.ObjectId.createFromTime(Math.floor(createdAt.getTime() / 1000));
+      documentos.push({ _id, evento: evento._id, autor: porAlias[alias], texto, borrado, createdAt, ...(borrado ? { borradoPor: porAlias[alias] } : {}) });
+    }
+  }
+  if (documentos.length) await Mensaje.insertMany(documentos, { timestamps: false });
+  return documentos.length;
+}
+
 async function main() {
   const soloLimpiar = process.argv.includes('--limpiar');
   await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
@@ -99,6 +138,8 @@ async function main() {
     if (soloLimpiar) return;
 
     await sembrar();
+    const mensajes = await sembrarChat();
+    console.log(`[seed] Creados ${mensajes} mensajes de chat de demo`);
     console.log(`[seed] Creados ${USUARIOS.length} usuarios y ${EVENTOS.length} eventos de demo`);
     console.log('[seed] Usuarios (misma contraseña para todos):');
     for (const u of USUARIOS) console.log(`        ${u.alias}${DOMINIO_DEMO}  (${u.nombre})`);

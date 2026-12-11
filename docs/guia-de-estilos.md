@@ -615,3 +615,33 @@ En oscuro la marca pasa a un verde claro con texto oscuro encima, igual que el f
 Verificación: axe-core da 0 problemas en las 11 vistas, en escritorio y móvil, con el sistema en claro y en oscuro y con el tema forzado en cada sentido; el E2E `e2e/marca.spec.ts` comprueba que el fondo cambia con la preferencia del sistema y con el selector del perfil (también tras recargar). Capturas en `docs/capturas/oscuro/` (`ESQUEMA=dark node scripts/capturas.mjs docs/capturas/oscuro`).
 
 **Para añadir un color nuevo**: defínelo como token en el `:root` de `tokens.css` y en el mixin de `tema-oscuro.scss`, y comprueba el contraste en los dos.
+
+## 8. Chat del evento (diciembre 2026)
+
+`<app-chat-evento>` (`features/events/chat-evento`) va en la ficha, después de los participantes.
+
+- **Bloqueado** (no inscrito, dado de baja o sin sesión): caja con borde discontinuo, icono `candado` en un
+  círculo `--color-marca-suave-1` y el texto «Inscríbete para participar en el chat». No se muestra ningún
+  mensaje.
+- **Lista** (`role="log"`, `aria-live="polite"`, etiqueta «Mensajes del chat», enfocable para desplazarse con
+  el teclado): fondo `--color-superficie-hundida`, altura máxima de 420 px con desplazamiento propio.
+  - Burbuja ajena: `--color-superficie` con borde de tarjeta, alineada a la izquierda y la esquina inferior
+    izquierda menos redondeada.
+  - Burbuja propia: `--color-marca-suave-2`, a la derecha, con «Tú» como autor.
+  - Cabecera de la burbuja: nombre en negrita, insignia `insignia--organizador` con el icono `organizador`
+    para quien organiza, hora (`HH:mm`, o `d MMM, HH:mm` si no es de hoy) y botón de eliminar (`btn-icono`
+    con `aria-label` «Eliminar mensaje de …») si se puede borrar.
+  - Borrado: «Mensaje eliminado» en cursiva y `--color-texto-secundario`.
+  - El texto conserva los saltos de línea (`white-space: pre-wrap`) y corta palabras largas.
+- **Estados**: «Cargando mensajes…», vacío «Sé el primero en escribir», error con «Reintentar», aviso
+  `aviso--info` de solo lectura (evento cancelado o terminado) y «Reconectando…» (`role="status"`) cuando no
+  hay tiempo real.
+- **Desplazamiento**: al llegar un mensaje se baja al final solo si el usuario ya estaba abajo; si no,
+  aparece el botón «Hay mensajes nuevos». «Cargar mensajes anteriores» antepone la página anterior sin mover
+  lo que se estaba leyendo.
+- **Formulario**: etiqueta visible «Escribe un mensaje», `textarea` de 2 líneas, ayuda «Enter para enviar ·
+  Mayús + Enter para una línea nueva», contador `n/500` (en `--color-peligro` y `aria-invalid` al pasarse) y
+  botón primario pequeño «Enviar» con el icono `enviar`, desactivado si está vacío, excede el límite o se
+  está enviando («Enviando…»).
+- **Borrar** pide confirmación con `<app-confirm-dialog>` peligroso.
+- **Iconos nuevos**: `chat`, `candado` y `enviar`, con el trazo de 2 px del set.

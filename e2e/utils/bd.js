@@ -3,6 +3,7 @@
 // Los tests usan la base de desarrollo, así que todo lo que crean va marcado:
 //   - usuarios con email  e2e-<idEjecución>-<sufijo>@example.test
 //   - eventos con título  [E2E] ...
+//   - mensajes del chat de esos eventos
 // La limpieza borra solo documentos con esas marcas; nunca hay borrados sin filtro.
 const path = require('path');
 
@@ -11,6 +12,7 @@ require(path.join(RAIZ, 'backend/src/config/env'));
 const mongoose = require(path.join(RAIZ, 'backend/node_modules/mongoose'));
 const Usuario = require(path.join(RAIZ, 'backend/src/models/Usuario'));
 const Evento = require(path.join(RAIZ, 'backend/src/models/Evento'));
+const Mensaje = require(path.join(RAIZ, 'backend/src/models/Mensaje'));
 
 const PREFIJO_TITULO = '[E2E]';
 const FILTRO_USUARIOS_E2E = { email: /^e2e-[a-z0-9-]+@example\.test$/ };
@@ -42,17 +44,24 @@ async function comprobarMongo() {
   await desconectar();
 }
 
+async function filtroMensajesE2E() {
+  return { evento: { $in: await Evento.find(FILTRO_EVENTOS_E2E).distinct('_id') } };
+}
+
 // Elimina solo los documentos marcados por los tests y devuelve cuántos ha borrado.
+// Los mensajes van primero: se localizan por los eventos E2E, que se borran después.
 async function limpiarDatosE2E() {
+  const mensajes = await Mensaje.deleteMany(await filtroMensajesE2E());
   const eventos = await Evento.deleteMany(FILTRO_EVENTOS_E2E);
   const usuarios = await Usuario.deleteMany(FILTRO_USUARIOS_E2E);
-  return { eventos: eventos.deletedCount, usuarios: usuarios.deletedCount };
+  return { eventos: eventos.deletedCount, usuarios: usuarios.deletedCount, mensajes: mensajes.deletedCount };
 }
 
 async function contarDatosE2E() {
   const eventos = await Evento.countDocuments(FILTRO_EVENTOS_E2E);
   const usuarios = await Usuario.countDocuments(FILTRO_USUARIOS_E2E);
-  return { eventos, usuarios };
+  const mensajes = await Mensaje.countDocuments(await filtroMensajesE2E());
+  return { eventos, usuarios, mensajes };
 }
 
 module.exports = {

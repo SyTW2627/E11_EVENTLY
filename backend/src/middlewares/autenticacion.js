@@ -53,4 +53,4 @@ function autenticacionOpcional(req, res, next) {
   }
 }
 
-module.exports = { verificarToken, autenticacionOpcional };
+module.exports = { verificarToken, autenticacionOpcional, decodificar };

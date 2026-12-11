@@ -1,0 +1,104 @@
+<section class="chat" aria-labelledby="titulo-chat">
+  <h2 id="titulo-chat" class="chat__titulo"><app-icon name="chat" [size]="22" />Chat del evento</h2>
+
+  @if (!accesible()) {
+    <!-- Bloqueado: no inscrito, dado de baja o sin sesión -->
+    <div class="chat__bloqueado">
+      <span class="chat__candado" aria-hidden="true"><app-icon name="candado" [size]="24" /></span>
+      <div>
+        <p class="chat__bloqueado-titulo">Inscríbete para participar en el chat</p>
+        <p class="chat__bloqueado-texto">Solo el organizador y las personas inscritas pueden leer y escribir mensajes.</p>
+        @if (!autenticado()) {
+          <a routerLink="/login" [queryParams]="{ redirect: '/eventos/' + eventoId() }" class="enlace-secundario">Inicia sesión</a>
+        }
+      </div>
+    </div>
+  } @else {
+    @if (conexion() === 'reconectando') {
+      <p class="chat__conexion" role="status"><app-icon name="aviso" [size]="16" />Reconectando… Los mensajes se actualizan cada pocos segundos.</p>
+    }
+    @if (soloLectura()) {
+      <p class="aviso aviso--info aviso--con-icono chat__aviso"><app-icon name="info" [size]="18" />{{ motivoSoloLectura() || 'El chat es de solo lectura.' }}</p>
+    }
+
+    <div #lista class="chat__mensajes" role="log" aria-live="polite" aria-label="Mensajes del chat" tabindex="0" (scroll)="alDesplazar()">
+      @if (hayMas()) {
+        <button type="button" class="btn btn--fantasma btn--pequeno chat__anteriores" (click)="cargarAnteriores()" [disabled]="cargandoAnteriores()">
+          {{ cargandoAnteriores() ? 'Cargando…' : 'Cargar mensajes anteriores' }}
+        </button>
+      }
+      @if (cargando()) {
+        <p class="chat__estado">Cargando mensajes…</p>
+      } @else if (error()) {
+        <div class="aviso aviso--peligro aviso--con-icono" role="alert">
+          <app-icon name="error" [size]="18" /><span class="flex-1">{{ error() }}</span>
+          <button type="button" class="btn btn--secundario btn--pequeno" (click)="reintentar()">Reintentar</button>
+        </div>
+      } @else if (mensajes().length === 0) {
+        <p class="chat__estado chat__vacio">Sé el primero en escribir</p>
+      }
+      <ol class="chat__lista">
+        @for (m of mensajes(); track m._id) {
+          <li class="burbuja" [class.burbuja--propia]="m.autor._id === usuarioId()" [class.burbuja--borrada]="m.borrado">
+            <div class="burbuja__cabecera">
+              <span class="burbuja__autor">{{ m.autor._id === usuarioId() ? 'Tú' : m.autor.nombre }}</span>
+              @if (m.esOrganizador) {
+                <span class="insignia insignia--organizador insignia--pequena"><app-icon name="organizador" [size]="12" />Organizador</span>
+              }
+              <time class="burbuja__hora" [attr.datetime]="m.createdAt">{{ m.createdAt | date: (esHoy(m.createdAt) ? 'HH:mm' : "d MMM, HH:mm") }}</time>
+              @if (puedeBorrar(m)) {
+                <button type="button" class="btn-icono burbuja__borrar" (click)="aBorrar.set(m)"
+                  [attr.aria-label]="'Eliminar mensaje de ' + (m.autor._id === usuarioId() ? 'ti' : m.autor.nombre)">
+                  <app-icon name="eliminar" [size]="16" />
+                </button>
+              }
+            </div>
+            @if (m.borrado) {
+              <p class="burbuja__texto">Mensaje eliminado</p>
+            } @else {
+              <p class="burbuja__texto">{{ m.texto }}</p>
+            }
+          </li>
+        }
+      </ol>
+    </div>
+
+    @if (hayNuevos()) {
+      <button type="button" class="btn btn--secundario btn--pequeno chat__nuevos" (click)="verNuevos()">
+        <app-icon name="chevron-abajo" [size]="16" />Hay mensajes nuevos
+      </button>
+    }
+
+    @if (!soloLectura()) {
+      <form class="chat__formulario" (submit)="$event.preventDefault(); enviar()">
+        <label for="chat-texto" class="campo__etiqueta">Escribe un mensaje</label>
+        <textarea #campo id="chat-texto" class="campo__control chat__campo" rows="2" [value]="texto()" (input)="texto.set(campo.value)"
+          (keydown)="alPulsarTecla($event)" aria-describedby="chat-ayuda chat-contador" [attr.aria-invalid]="restantes() < 0"></textarea>
+        <div class="chat__pie">
+          <span id="chat-ayuda" class="chat__ayuda">Enter para enviar · Mayús + Enter para una línea nueva</span>
+          <span id="chat-contador" class="chat__contador" [class.chat__contador--excedido]="restantes() < 0">
+            {{ longitud() }}/{{ maximo }}<span class="sr-only"> caracteres</span>
+          </span>
+          <button type="submit" class="btn btn--primario btn--pequeno" [disabled]="!puedeEnviar()" [attr.aria-busy]="enviando()">
+            <app-icon name="enviar" [size]="16" />{{ enviando() ? 'Enviando…' : 'Enviar' }}
+          </button>
+        </div>
+        @if (errorEnvio()) {
+          <p class="campo__error" role="alert">{{ errorEnvio() }}</p>
+        }
+      </form>
+    }
+  }
+</section>
+
+<app-confirm-dialog
+  [abierto]="!!aBorrar()"
+  titulo="¿Eliminar este mensaje?"
+  texto="Los demás verán «Mensaje eliminado» en su lugar."
+  textoConfirmar="Sí, eliminar"
+  textoCancelar="No, mantenerlo"
+  [peligroso]="true"
+  [procesando]="borrando()"
+  (confirmar)="confirmarBorrado()"
+  (cancelar)="cerrarBorrado()">
+</app-confirm-dialog>
